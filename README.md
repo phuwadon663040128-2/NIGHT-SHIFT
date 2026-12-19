@@ -1,5 +1,7 @@
 # NIGHT SHIFT — กะต้องห้าม
 
+**[Play NIGHT SHIFT on itch.io](https://phuwadon663040128-2.itch.io/night-shift)**
+
 A Thai-language survival horror game about managing the night shift at a convenience store. From midnight until 6 AM, monitor four CCTV feeds and keep three coworkers alive. Over three nights, raise ฿36,000 for your daughter's treatment.
 
 ## Play locally
