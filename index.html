@@ -1,0 +1,2445 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NIGHT SHIFT — กะต้องห้าม • Lab 3 • เงาตามกะ</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--accent:#ffaf52;--dim:#90a9ae;--line:#2a4149;--ok:#69e6bf;--bad:#ff766b;--mono:'Lucida Console',Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 32% 42%,#152d34,#080e12 74%);font-family:Tahoma,"Noto Sans Thai",sans-serif;color:#ecf4f3;min-height:100svh;display:grid;place-items:center}
+button{font:inherit;color:inherit;background:#192930;border:1px solid #375059;cursor:pointer;border-radius:6px;touch-action:manipulation;transition:background .15s}
+button:hover:enabled{filter:brightness(1.19)}button:active:enabled{transform:translateY(1px)}button:focus-visible{outline:2px solid white;outline-offset:2px}
+button:disabled{cursor:default}b,small{display:block}svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} [hidden]{display:none!important}
+main{width:min(100%,1560px,calc(152svh + 240px));padding:clamp(12px,2vw,34px);font-size:clamp(14px,1.1vw,18px)}
+header,.brand,.stat,.controls,.row,footer,.command,.prompt,.tools{display:flex;align-items:center}
+header{gap:clamp(12px,2.8vw,48px);padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{gap:13px;margin-right:auto}.brand svg{width:46px;height:46px;color:var(--accent);stroke-width:2}
+h1,h2,p{margin:0}h1{font:bold clamp(21px,2.1vw,34px)/1 Arial,sans-serif;letter-spacing:-1px;font-weight:950;font-style:italic;white-space:nowrap}
+small,.eyebrow,.number,footer,.label,.id,.timing,kbd{font-family:var(--mono);font-weight:bold}
+.brand small{color:var(--accent);font-size:12px;margin-top:4px;letter-spacing:2px;font-family:inherit}
+.stat{gap:10px}.stat svg{color:#83a4ac}.stat small{color:#a4b8bf;font:normal .84em Tahoma,"Noto Sans Thai",sans-serif}.number{font-size:1.55em;letter-spacing:-1px;line-height:1.25}.number em{font:normal .68em var(--mono);color:var(--dim);letter-spacing:0}.tools{gap:6px}.tools button{display:grid;place-items:center;background:#101d23;height:38px;width:38px}
+#clock{color:var(--accent)}.tools button:disabled{opacity:.45}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(275px,25%,372px);gap:16px;margin:18px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;min-width:0}
+.feed{position:relative;isolation:isolate;overflow:hidden;background:#0a1419;border-radius:5px;border:1px solid #38525b;min-height:0;aspect-ratio:1.73;width:100%;align-self:stretch;height:100%}
+canvas{width:100%;height:100%;display:block;position:absolute;inset:0;image-rendering:pixelated;object-fit:fill}
+.feed:after{content:"";position:absolute;inset:0;background:linear-gradient(#02090ebf,transparent 23%,transparent 78%,#02090ee0),repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 3px);pointer-events:none;box-shadow:inset 0 0 26px #0006;z-index:1}
+.feed.active{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:0 0 14px #ffab4420}
+.feed>div{position:absolute;z-index:2;text-shadow:0 1px 3px black}
+.label{left:12px;top:10px;font-size:.88em;letter-spacing:1px;display:flex;align-items:center;gap:7px}
+.label:before,.rec:before{content:'';width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--ok)}
+.active .label{background:var(--accent);color:#111b20;text-shadow:none;left:0;top:0;padding:7px 12px}.active .label:before{background:#15191a}
+.location{bottom:8px;left:12px;font-size:.94em;font-weight:bold}.id{right:12px;bottom:10px;font-size:.8em;color:#e1ecef}.rec{right:12px;top:10px;font: bold 12px var(--mono);letter-spacing:1px}.rec:before{background:#ff5e57;margin-right:6px;animation:blink 2s infinite}
+@keyframes blink{50%{opacity:.46}}
+aside{display:flex;flex-direction:column;background:#101d23;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.asideHead{padding:1em 1.1em .85em}.row{justify-content:space-between;gap:8px}h2{font-size:1.22em}.eyebrow{font-size:.75em;letter-spacing:1.5px;color:var(--dim)}.hint{font-size:.91em;color:var(--accent);margin-top:3px}
+.rule{display:flex;align-items:center;gap:.9em;padding:.68em 1em;flex:1;border-top:1px solid var(--line);border-left:3px solid transparent}
+.rule strong{color:var(--dim);font: bold 1.1em var(--mono)}.rule b{font-size:.96em}.rule span{color:#a8bdc2;font-size:.91em;display:block;line-height:1.5}
+.rule.hot{background:#362b20;border-left-color:var(--accent)}.rule.hot strong,.rule.hot b{color:var(--accent)}.rule.hot span{color:#fff0d9}
+.duty{border-top:1px solid var(--line);padding:.92em 1.1em;color:#c2d1d4;font-size:.9em;background:#0e191f;line-height:1.6}.duty strong{color:var(--ok)}
+.command{gap:20px;padding:18px 21px;border:1px solid #344a52;border-radius:7px;background:linear-gradient(105deg,#172930,#101c21);min-height:105px}
+.prompt{flex:1;gap:18px}.copy{flex:1}.copy b{font-size:1.28em;line-height:1.45}.copy p{color:#b1c5ca;margin-top:3px;font-size:.95em}
+.timing{color:var(--accent);text-align:center;min-width:83px}.timing b{font-size:1.9em;line-height:1.1}.timing small{letter-spacing:1px;font-size:10px;margin-top:4px}
+.rail{height:5px;background:#32464c;border-radius:1px;margin-top:9px;overflow:hidden}.rail div{height:100%;background:var(--accent);transform-origin:left}
+.controls{gap:10px}.primary{background:var(--accent);color:#0e161b;border-color:#fbbb64;font-weight:bold}
+.controls button,.dialog button{height:56px;padding:0 1.3em;font-size:1.06em;display:flex;align-items:center;justify-content:center;gap:13px;font-weight:bold}
+#go{min-width:228px}#work{color:#a2ffdb;background:#173c34;border-color:#418772}#stop{background:#462626;border-color:#a35248;color:#ffb5a8}
+.controls button:disabled{opacity:.5}kbd{font-size:.83em;letter-spacing:.5px;box-shadow:0 1px currentColor;border:1px solid currentColor;padding:2px 6px;border-radius:4px;opacity:.83}
+footer{gap:18px;font-size:.75em;letter-spacing:1.3px;color:#80999e;padding-top:15px}#segments{flex:1;display:flex;gap:5px}#segments i{flex:1;height:5px;background:#283c43}#segments .now{background:var(--accent)}
+.cover{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#040a0ed9;padding:16px;overflow:auto}.dialog{width:min(100%,440px);background:#101e25;border:1px solid #45606b;box-shadow:0 16px 70px #0009;border-radius:8px;padding:28px}.dialog h2{font-size:1.65em;margin:14px 0 7px}.dialog p{color:#c0d1d5;line-height:1.7}.dialog button{width:100%;margin-top:20px}.dialog .stats{border-block:1px solid var(--line);margin-top:20px;padding:14px 0;color:var(--accent);font-weight:bold}
+@media(min-width:801px){.grid{aspect-ratio:1.73}.feed{aspect-ratio:auto}.layout{grid-template-rows:minmax(0,auto)}}
+@media(max-height:755px) and (min-width:801px), (min-width:801px) and (max-width:1100px){
+ main{width:min(100%,calc(154svh + 130px));padding:10px 16px;font-size:14px}.layout{margin:10px 0;gap:12px}.grid{aspect-ratio:1.83}.command{min-height:83px;padding:11px 16px;gap:10px}.rule{padding:.42em .8em}.asideHead,.duty{padding:.6em .9em}header{padding-bottom:10px;gap:16px}footer{padding-top:9px}.controls button{height:49px;padding:0 1em}.prompt{gap:8px}.stat svg{display:none}.tools button{width:33px;height:33px}.copy b{font-size:1.15em}
+}
+@media(max-width:800px){
+ main{max-width:650px;padding:10px;font-size:14px}header{gap:7px 13px;flex-wrap:wrap;padding-bottom:8px}.brand{order:-2;gap:9px}.brand svg{width:35px;height:35px}.brand small{font-size:10px;margin-top:2px}.tools{order:-1}.tools button{height:35px;width:35px}.spacer{flex-basis:100%;height:0}.stat{gap:5px;flex:1;justify-content:center;white-space:nowrap}.stat>div{display:flex;align-items:center;gap:5px}.stat svg{display:none}.stat small{font-size:12px}.number{font-size:17px}.number em{font-size:13px}
+ .layout{display:flex;flex-direction:column;gap:9px;margin:9px 0}.grid{gap:5px}.feed{aspect-ratio:1.62;height:auto}.label,.rec{font-size:10px;top:6px;left:7px}.rec{display:none}.location{font-size:11px;left:7px;bottom:4px}.id{font-size:10px;bottom:6px;right:6px}.grid.inplay{grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto}.inplay .active{order:-1;grid-column:1/-1;aspect-ratio:1.85}.inplay .active .location,.inplay .active .id{font-size:14px}.inplay .active .rec{display:block;left:auto;right:10px}.inplay .feed:not(.active) :is(.location,.id){display:none}.inplay .feed:not(.active){aspect-ratio:2.35}
+ .asideHead{padding:8px 12px}.asideHead h2{font-size:15px}.hint{margin-top:0}.rule{padding:5px 12px}.rule b,.rule span{display:inline;font-size:13px}.rule b{margin-right:6px}.duty{padding:7px 12px}.live .rule:not(.hot),.live .asideHead,.live .duty{display:none}.live .rule{padding:10px 12px}.live .rule b,.live .rule span{font-size:14px}
+ .command{display:block;padding:10px 12px}.prompt{gap:10px}.timing{min-width:56px}.timing b{font-size:22px}.copy b{font-size:16px}.copy p{font-size:13px}.controls{margin-top:10px}.controls button{flex:1;height:46px;padding:0 6px;gap:7px}.controls kbd{display:none}footer{padding-top:10px;font-size:10px;gap:10px}.dialog{padding:20px}.rail{margin-top:6px}
+}
+@media(max-height:610px) and (min-width:801px){.grid{aspect-ratio:auto}.duty{display:none}.layout{height:max(270px,calc(100svh - 173px))}.rule{padding:4px 10px}.asideHead{padding:4px 10px}footer{display:none}.command{min-height:68px;padding:6px 12px}.brand small{display:none}}
+
+@media(min-width:801px){
+ .spacer{display:none}.grid{aspect-ratio:auto;min-height:0}.layout{height:clamp(320px,calc(100svh - 215px - 6vw),min(618px,40vw))}
+ .feed{min-width:0}
+}
+@media(min-width:801px) and (max-height:840px){
+ main{width:min(100%,calc(158svh + 70px));padding:12px 18px;font-size:clamp(14px,1.07vw,16px)}
+ header{padding-bottom:10px}.layout{height:clamp(310px,calc(100svh - 228px),min(618px,42vw));margin:12px 0}
+ .command{min-height:87px;padding:10px 15px}.asideHead,.duty,.rule{padding:.54em .9em}footer{padding-top:10px}
+}
+@media(min-width:801px) and (max-height:680px){
+ main{padding:8px 14px;font-size:14px}.layout{height:clamp(282px,calc(100svh - 194px),42vw);margin:9px 0}
+ .command{min-height:76px;padding:8px 15px}.asideHead,.duty,.rule{padding:.37em .75em}footer{padding-top:7px}
+}
+@media(min-width:801px) and (max-height:609px){.layout{height:max(265px,calc(100svh - 164px))}.duty{display:none}footer{display:none}.command{min-height:68px}}
+@media(min-width:801px) and (max-width:990px){.layout{height:max(330px,36vw)}.rule,.asideHead,.duty{padding:5px 10px}.stat svg{display:none}.command{gap:6px;padding:10px}.controls button{padding:0 10px;gap:6px}}
+@media(max-width:800px){
+ .live .rule{min-height:64px}.inplay .active{height:min(53vw,35svh);aspect-ratio:auto}.inplay .feed:not(.active){height:min(13vw,9svh);aspect-ratio:auto}
+ .live .command{min-height:132px}.live .copy p{font-size:12px}
+}
+@media(max-width:800px) and (max-height:660px){.live .rule{padding:5px 10px;min-height:48px}.live .command{min-height:120px}.live footer{padding-top:6px}.live .controls{margin-top:6px}}
+@media(max-width:389px){header{gap:6px}.stat small{font-size:11px}.stat .number em{font-size:11px}.stat .number{font-size:15px}.stat:first-of-type small{display:none}#clock+em{display:none}.brand{gap:5px}h1{font-size:19px}.tools{gap:4px}.tools button{width:32px}.brand small{letter-spacing:1px}.stat>div{gap:3px}.live .copy p{font-size:11px}}
+@media(max-height:530px) and (min-width:801px){header{padding-bottom:5px}.layout{height:max(225px,calc(100svh - 145px));margin:6px 0}.rule{padding:2px 8px}.rule span{font-size:12px}.asideHead .hint{display:none}.command{min-height:62px;padding:4px 10px}.controls button{height:44px}.copy p{font-size:12px}.stat small{font-size:11px}}
+@media(max-height:490px) and (max-width:800px) and (orientation:landscape){main.live{max-width:100%;padding:5px}.live header{flex-wrap:nowrap;padding-bottom:4px;gap:4px}.live .brand,.live .spacer,.live footer,.inplay .feed:not(.active){display:none}.live .tools{order:1}.live .layout{display:grid;grid-template-columns:1.7fr 1fr;gap:8px;margin:5px 0}.live .grid.inplay{display:block}.inplay .active{height:calc(100svh - 144px)}.live .rule span{display:block}.live .command{display:flex;min-height:72px;padding:4px 8px;gap:6px}.live .copy b{font-size:14px}.live .copy p{font-size:11px}.live .controls{margin-top:0}.live .controls button{font-size:13px;white-space:nowrap}.live .timing{min-width:42px}}
+#shop{display:flex;gap:7px;width:auto;padding:5px 11px;color:var(--accent);border-color:#715432;background:#28221c;font:bold 15px var(--mono)}
+#shop:disabled{opacity:.8}#shop svg{width:18px}
+#choose,input{font:inherit;color:white;padding:8px;background:#17272f;border:1px solid #475f69;border-radius:5px;height:47px;min-width:0}
+#go{min-width:0}
+.command{gap:12px}.copy p{line-height:1.55}
+.decide .copy b{font-size:clamp(23px,2vw,32px);line-height:1.3;letter-spacing:.1px}
+.decide .copy b span{color:var(--accent)}.decide .copy em{font-style:normal;opacity:.52;padding:0 .1em}.decide .rail{height:7px}
+.duty .red{color:#ff968d}.duty div+div{margin-top:3px}.duty div:last-child{color:#a7bcbf;font-size:.93em}
+.duty{display:block;font-size:.93em}.rule.hot span{font-weight:bold}
+#action{background:#ffbf67;color:#101b22;min-width:230px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#action:active{background:var(--ok)}
+.reaction .command{border-color:#f4ad58;background:linear-gradient(105deg,#35291d,#131f26)}
+.reaction .copy b{font-size:1.2em;color:#ffdb9f}
+#skill{height:20px;background:#040f15;position:relative;margin-top:4px;border-radius:3px;box-shadow:inset 0 0 0 1px #536871}
+#skill div{position:absolute;height:100%}
+#charge,#zone{background:repeating-linear-gradient(115deg,#117f64 0 7px,#1c9773 7px 14px);border:1px solid #78ffd5;border-radius:3px}
+#needle{width:5px;background:white;box-shadow:0 0 7px #fff;transform:translateX(-50%);top:-3px;height:26px!important;border-radius:2px}
+.reaction .rail{height:3px;margin-top:5px}
+.return{display:flex;gap:8px}.return button{height:43px;font-size:.95em;padding:0 8px;margin-top:10px}
+.dialog{width:min(100%,490px)}
+#market{z-index:15;background:#03090cee}
+#desk{background:#0e1b22;border:1px solid #39505b;border-radius:10px;box-shadow:0 20px 110px #000b;padding:clamp(12px,2vw,24px);width:min(590px,100%);min-width:0}
+.deskTop{margin-bottom:15px}.deskTop .eyebrow{font-size:10px;letter-spacing:2px;margin-bottom:4px}.deskTop h2{font-size:21px}
+#close{width:36px;height:36px}#bank{color:var(--accent);margin-left:auto;font:bold 20px var(--mono)}
+#tabs,.people{display:flex;gap:5px;margin:10px 0}#tabs button,.people button{flex:1;font-size:15px;padding:8px 4px}
+#desk .selected{background:#29413e;border:1px solid #50917c;color:var(--ok);font-weight:bold}
+.item{display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--line);padding:12px 0}
+.icon{width:58px;height:65px;border:1px solid #334e56;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(145deg,#19333e,#0b141e);color:var(--accent);border-radius:5px}
+.icon svg{width:30px;height:30px}.icon canvas{position:static;width:46px;height:61px}
+.item b{font-size:16px}.item span,#items p{font-size:14px;color:#a8bec4}.item button,.transfer button{padding:9px 10px;font-size:14px;white-space:nowrap}
+.item button{margin-left:auto;min-width:108px}.item button:disabled{color:#a5b1ba}
+#notice{color:var(--accent);margin-top:15px;font-size:14px}
+.transfer{padding:13px 0}.transfer input{display:block;font:15px var(--mono);width:100%;margin:8px 0}
+.transfer hr{border:none;border-top:1px solid var(--line);margin:15px 0}#confirmBox button{color:var(--accent);margin-top:10px;white-space:normal}
+@media(min-width:801px) and (max-width:1220px){header{gap:14px}.stat svg{display:none}#go kbd{display:none}#go{padding:0 13px}#choose{max-width:151px}.command{padding:9px 14px}.copy b{font-size:1.08em}.copy p{font-size:.92em}}
+@media(min-width:801px) and (max-width:995px){#shop{padding:3px 6px}.stat svg,#shop svg,.brand svg,.controls kbd{display:none}header{gap:7px}.tools{gap:4px}.duty{font-size:12px}.rule{padding:3px 8px}.rule span{font-size:12px}.copy p{font-size:12px}.controls{gap:6px}#action{min-width:0}.reaction .copy b{font-size:15px}#choose{max-width:126px}.brand{gap:0}}
+@media(min-width:801px) and (max-height:640px){.duty,.rule{font-size:12px;padding:4px 9px}.rule b,.rule span{display:inline}.rule b{margin-right:6px}.asideHead{padding:5px 10px}.asideHead .hint{display:none}.duty div+div{margin-top:0}.rule{gap:7px}.rule span{font-size:12px}.reaction .command{padding:4px 12px}}
+@media(max-width:800px){
+ .live .duty{display:flex;flex-wrap:wrap;justify-content:space-around;gap:2px 10px;font-size:12px;padding:4px 6px}.live .duty div+div{margin-top:0}.live .duty div:last-child{width:100%;text-align:center}
+ .decide .copy b{font-size:clamp(18px,5.2vw,23px)}.decide .rail{height:5px}.decide .command{min-height:0}
+ #choose{flex:1;height:46px;max-width:48%}#shop{font-size:13px;padding:4px 7px;gap:4px}
+ #action{min-width:0}.reaction .copy b{font-size:15px}.reaction .command{min-height:0}.live .rule{min-height:48px}
+ .reaction .controls{margin-top:6px}
+ .live .timing{min-width:50px}
+}
+@media(max-width:490px){.brand small{font-size:10px;letter-spacing:1px}.brand svg{width:28px;height:28px}.brand h1{font-size:17px}.tools button{width:30px;height:32px}.tools{gap:4px}.item{gap:8px;padding:8px 0}.item b{font-size:14px}.item span,#items p,#notice{font-size:12px}.item button{font-size:12px;min-width:77px;padding:8px 5px}.icon{width:44px}.deskTop h2{font-size:17px}.deskTop .eyebrow{letter-spacing:1px}#bank{font-size:16px}#tabs button{font-size:13px}.cover{padding:9px}#shop svg{display:none}#shop{font-size:12px}.live .duty{font-size:11px}.live .rule{min-height:41px}.live .rule span,.live .rule b{font-size:13px}.live .controls{margin-top:8px}}
+@media(max-width:365px){.brand svg{display:none}.brand h1{font-size:16px}.live .duty{font-size:10px;gap:0 4px}.live .copy b{font-size:16px}.live .rule{min-height:36px}.reaction .copy b{font-size:13px}.live .stat>div{gap:2px}.live .timing{min-width:45px}}
+@media(max-height:680px) and (max-width:800px){.inplay .active{height:min(49vw,30svh)}.inplay .feed:not(.active){height:7svh}.live .layout{gap:5px;margin:6px 0}.live .command{padding:7px 9px}.live footer{display:none}}
+@media(max-height:490px) and (max-width:800px) and (orientation:landscape){.live .inplay .active{height:calc(100svh - 144px)}.live .duty{display:block;font-size:11px}.live .duty div:last-child{text-align:left}.live .rule{display:block;padding:4px 8px}.live .rule strong{display:none}.live .rule b,.live .rule span{font-size:12px}.live .controls{margin:0}.reaction .copy b{font-size:13px}}
+.shoplabel{font: bold 13px Tahoma,"Noto Sans Thai",sans-serif}
+@media(max-width:1080px){.shoplabel{display:none}}
+@media(min-width:1081px) and (max-width:1350px){header{gap:18px}}
+.outage .feed canvas{filter:brightness(.20) saturate(.2)}
+.outage .feed.active canvas{filter:brightness(.56) saturate(.5)}
+.static .feed.active:before,.outage .feed.active:before{
+ position:absolute;z-index:3;top:47%;left:50%;transform:translate(-50%,-50%);
+ color:#ffe3ab;letter-spacing:2px;font:bold clamp(11px,1vw,16px) var(--mono);background:#090f14ed;white-space:nowrap;
+ border:1px solid #9f723a;padding:8px 13px;content:'⚡ POWER LOST'
+}
+.static .feed.active:before{content:'SIGNAL UNSTABLE'}
+.static .feed canvas{filter:grayscale(.86) contrast(1.3)}
+.static .feed.active:after{background:repeating-linear-gradient(0deg,#85adc14d 0 1px,transparent 1px 5px),linear-gradient(transparent 15%,#c8eef34a 23%,transparent 31%);animation:noise .65s steps(10) infinite;background-size:100% 150%}
+@keyframes noise{from{background-position:0 0}to{background-position:0 -160px}}
+@media(prefers-reduced-motion:reduce){.static .feed.active:after,.rec:before{animation:none}}
+/* Camera numbers have the same badge on each feed and its matching rule. */
+.feed .label{font-family:inherit;font-weight:700;letter-spacing:.15px;line-height:1.25}
+#rules .rule{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:5px;padding:7px 12px;min-width:0}
+#rules .ruleName{display:flex;gap:9px;align-items:center;line-height:1.35}
+#rules .ruleName strong{display:inline-flex;gap:6px;align-items:center;color:#b1f3e5;background:#1a3c3d;padding:3px 7px;border-radius:4px;font:700 13px/1.35 Tahoma,"Noto Sans Thai",sans-serif;white-space:nowrap}
+#rules .ruleName strong:before{content:'';width:6px;height:6px;background:var(--ok);border-radius:50%}
+#rules .rule b{display:block;font-size:clamp(14px,1.12vw,18px);font-weight:700;color:#cfe0e5}
+#rules .condition,#rules .condition span,#rules .condition em{font-size:clamp(14px,1.12vw,18px);line-height:1.45;font-style:normal}
+#rules .condition span{display:inline;color:#fcfefe;font-weight:bold}
+#rules .condition em{color:#fbb2a6;font-weight:bold}
+#rules .hot .ruleName strong{background:var(--accent);color:#201c18}
+#rules .hot .ruleName strong:before{background:#201c18}
+#rules .hot b{color:#ffd79c}#rules .hot .condition span{color:white}
+#rules .hot{background:#392e24}
+#rules .hint{font-size:clamp(12px,1vw,16px)}
+#rules .duty{line-height:1.45}
+#sound.pending{color:var(--accent);border-color:var(--accent)}
+#sound.pending:after{content:"!";font-size:10px;position:absolute;transform:translate(11px,-10px)}
+#app .soundNote{font-family:Tahoma,"Noto Sans Thai",sans-serif;letter-spacing:0;font-weight:normal;font-size:12px}
+#audioPanel{margin-top:16px}
+.mixRow{display:grid;grid-template-columns:minmax(120px,1fr) minmax(75px,1.25fr) 42px;gap:10px;align-items:center;margin-top:6px;font-size:14px;color:#d8e8e9}
+.mixRow input{width:100%;padding:0;margin:0;accent-color:var(--ok);height:28px}
+.mixRow output{font: bold 14px var(--mono);text-align:right;color:var(--ok)}
+.mixBtns{display:flex;gap:10px}.mixBtns button{flex:1;height:36px;font-size:14px;margin:10px 0 0;padding:2px 4px}
+@media(min-width:801px) and (max-height:725px),(min-width:801px) and (max-width:1190px){
+ #rules .rule{padding:4px 11px;gap:2px}
+ #rules .ruleName strong{font-size:12px;padding:2px 6px}
+ #rules .condition,#rules .condition span,#rules .condition em,#rules .rule b{font-size:14px;line-height:1.35}
+ #rules .asideHead{padding:7px 12px}#rules .hint{font-size:12px}
+ #rules .duty{padding:6px 12px;font-size:12px}
+}
+@media(min-width:801px) and (max-height:610px),(min-width:801px) and (max-width:880px){
+ #rules .rule{padding:3px 8px;gap:1px}#rules .ruleName strong{padding:1px 5px}
+ #rules .condition,#rules .condition span,#rules .condition em,#rules .rule b{font-size:13px;line-height:1.33}
+ #rules .asideHead{padding:4px 10px}#rules .hint{display:none}
+ #rules .duty{font-size:12px;padding:5px 10px}
+}
+@media(min-width:801px) and (max-height:505px){
+ #rules .rule{gap:0;padding:2px 7px}#rules .ruleName strong{line-height:1.2;font-size:11px}#rules .asideHead{padding:2px 8px;font-size:12px}
+ #rules .duty{display:flex;flex-wrap:wrap;font-size:11px;padding:3px 7px;column-gap:6px;line-height:1.2}
+ #rules .duty div:last-child{font-size:11px}
+}
+@media(max-width:800px){
+ #rules .rule{padding:6px 11px;gap:3px}
+ #rules .ruleName strong{font-size:12px;padding:2px 6px}
+ #rules .condition,#rules .condition span,#rules .condition em,#rules .rule b{font-size:14px;line-height:1.38}
+ #rules .rule.hot{display:flex}
+ #app .soundNote{display:none}
+}
+@media(max-width:800px) and (max-height:650px){#rules .rule.hot{padding:4px 10px;gap:2px}}
+@media(max-width:800px) and (max-height:490px) and (orientation:landscape){#rules .ruleName{flex-wrap:wrap;gap:3px 6px}#rules .ruleName strong{font-size:11px}#rules .condition,#rules .condition span,#rules .condition em,#rules .rule b{font-size:12px}}
+@media(max-width:400px){.mixRow{font-size:13px;gap:5px;grid-template-columns:115px 1fr 39px}}
+@media(max-width:800px){.live #rules .rule:not(.hot){display:none}}
+@media(max-height:680px){#app .soundNote{font-size:10px}footer{padding-top:5px}}
+@media(max-height:570px){#audioPanel{margin-top:10px}.dialog{padding:16px}.dialog .stats{margin-top:8px;padding:8px 0}.dialog h2{margin:5px 0;font-size:21px}.dialog #again{margin-top:10px;height:42px}.return button{height:35px}}
+@media(min-height:635px) and (min-width:1000px){
+ #rules .rule{gap:5px;padding:6px 12px}
+ #rules .ruleName strong{font-size:13px}
+ #rules .condition,#rules .condition span,#rules .condition em,#rules .rule b{font-size:clamp(15px,1.15vw,18px)}
+}
+/* Always expose the three play inputs before the clock starts. */
+#help{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;padding:0 12px;font-weight:bold;white-space:nowrap;color:#d0f2f1;border-color:#4a7479}
+#help svg{width:18px;height:18px}
+#app:not(.live) #pause,#app:not(.live) #reset,#app.live #practiceNow,#app.live #keyGuide{display:none}
+#app:not(.live) .copy{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 13px}
+#app:not(.live) .copy b{font-size:clamp(14px,1.2vw,18px)}
+#app:not(.live) .copy p{font-size:12px;margin:0}
+#app:not(.live) .command{padding:11px 16px}
+#keyGuide{display:flex;align-items:center;flex-wrap:wrap;column-gap:19px;row-gap:5px;font-size:15px;font-weight:700}
+#keyGuide span{display:inline-flex;align-items:center;gap:7px}
+.hintWork{color:#99f1d0}.hintStop{color:#ffafa3}.hintSpace{color:#ffcf8a}
+#keyGuide kbd,#manual kbd{font-size:13px;padding:2px 7px;line-height:1.3;text-align:center}
+.hintWork kbd{background:#14382f}.hintStop kbd{background:#49262a}.hintSpace kbd{background:#402f1e}
+#app:not(.live) .controls>*{height:47px;font-size:15px;padding:0 14px;white-space:nowrap}
+#app:not(.live) .controls #choose{max-width:155px;padding:0 7px}
+#practiceNow{border-color:#6b9299;background:#1b353e;color:#e1f6ff}
+#manual{width:min(500px,calc(100% - 24px));max-width:none;max-height:calc(100svh - 22px);color:#f1f6f6;border:1px solid #4c6a76;background:#101e25;border-radius:10px;box-shadow:0 18px 80px #000a;padding:22px;overscroll-behavior:contain}
+#manual::backdrop{background:#040a10dc}
+body:has(#manual[open]){overflow:hidden}
+#manual .guideTop{align-items:flex-start;padding-bottom:11px;border-bottom:1px solid #31484f}
+#manual .eyebrow{color:var(--accent);letter-spacing:.7px;font:700 13px/1.5 Tahoma,"Noto Sans Thai",sans-serif}
+#manual h2{font-size:23px;line-height:1.35;margin-top:3px}
+#dismiss{width:35px;height:35px}
+#guideGoal{margin-top:13px;font-size:16px;font-weight:700}
+#manual .guideLead{color:#c0d2d8;font-size:14px;margin:6px 0 12px}
+.helpItem{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.helpItem kbd{justify-self:center;min-width:33px}
+.helpItem div{font-size:14px;line-height:1.52;color:#c7d7dc}.helpItem b{font-size:16px;color:#fff}
+.moreKeys{display:flex;flex-wrap:wrap;gap:7px 14px;color:#b4cbd0;font-size:13px}
+#manual .moreKeys kbd{font-size:12px;padding:1px 4px}
+.guideFoot,.demoActions{display:flex;gap:10px}
+.guideFoot{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.guideFoot button,.demoActions button{padding:0 10px;min-height:44px;flex:1;font-weight:bold;font-size:15px}
+.demoActions button{display:flex;align-items:center;justify-content:center;gap:9px}
+.demoActions .hintWork{background:#173c34;border-color:#418772}
+.demoActions .hintStop{background:#462626;border-color:#a35248}
+.demoActions .hintSpace{background:#47331b;border-color:#e9a952;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#demoSteps{display:flex;gap:5px;margin:12px 0}#demoSteps i{height:4px;flex:1;background:#2a414b}#demoSteps .here{background:var(--accent)}#demoSteps .complete{background:var(--ok)}
+.demoFeed{position:relative;width:100%;max-width:min(100%,49svh);aspect-ratio:16/9;border:2px solid var(--accent);border-radius:4px;overflow:hidden;margin:auto}
+.demoFeed span{position:absolute;left:0;top:0;background:var(--accent);color:#161819;font-size:13px;font-weight:bold;padding:3px 8px}
+#sampleScreen.blackout{filter:brightness(.26)}#sampleScreen.interrupted{filter:grayscale(1) contrast(1.5)}
+#demoRule{margin-top:12px;font-size:16px}
+#demoAdvice{font-size:14px;margin:5px 0 10px;min-height:22px}
+#demoTrack{height:20px;position:relative;background:#080f15;margin:9px 0;border:1px solid #516869;border-radius:3px}
+#demoTrack div{height:100%;position:absolute}
+#demoWindow,#demoFill{background:#168767;border:1px solid #74ffd4}#demoWindow{left:42%;width:28%}
+#demoTrack #demoNeedle{background:white;box-shadow:0 0 6px white;width:5px;height:26px;top:-4px;transform:translateX(-50%)}
+@media(min-width:801px) and (max-width:1320px){
+ #app:not(.live) .controls>*{padding:0 11px;font-size:14px}
+ #app:not(.live) #go kbd{display:none}
+ #app:not(.live) .controls #choose{max-width:132px}
+ #app:not(.live) .copy{gap:5px 8px}
+ #app:not(.live) .command{padding:8px 12px}
+ #keyGuide{font-size:14px;column-gap:14px}
+ #app.live header{gap:14px}#app.live .stat svg{display:none}
+}
+@media(min-width:801px) and (max-width:1120px){
+ #app.live header{gap:9px}#app .shoplabel,#app.live #shop svg,#app.live .brand svg{display:none}
+ #app.live #help{padding:0 7px}#app.live #help svg{display:none}
+ #app:not(.live) .copy p{display:none}
+ #app:not(.live) .controls>*{font-size:14px;padding:0 9px}
+ #app:not(.live) .controls #choose{max-width:116px}#app:not(.live) .controls{gap:5px}
+ #keyGuide{column-gap:11px;font-size:13px}#keyGuide kbd{font-size:12px;padding:2px 5px}
+ #app:not(.live) .command{padding:8px 10px}
+}
+@media(min-width:801px) and (max-height:735px){
+ #app:not(.live) .copy p{display:none}
+ #app:not(.live) .command{padding:7px 12px}
+ #app:not(.live) .copy{gap:4px 6px}
+}
+@media(min-width:801px) and (max-height:605px){
+ #app:not(.live) .command{padding:5px 10px}
+ #app.live .stat svg,#app.live #shop svg,#app.live .brand svg,#app.live .shoplabel,#app.live #help svg{display:none}
+ #app.live header{gap:8px}#app.live #help{padding:0 6px}
+}
+@media(max-width:800px){
+ #app:not(.live){display:flex;flex-direction:column}
+ #app:not(.live) header{order:0}#app:not(.live) .command{order:1;margin-top:10px;padding:11px}
+ #app:not(.live) .layout{order:2}#app:not(.live) footer{order:3}
+ #app:not(.live) .copy{gap:4px}#app:not(.live) .copy b{width:100%}
+ #app:not(.live) .controls{gap:6px}#app:not(.live) .controls>*{padding:0 6px;font-size:14px;height:43px}
+ #app:not(.live) .controls #choose{max-width:40%;flex:1.45;font-size:13px}
+ #app:not(.live) #go{gap:3px}
+ #help{padding:0 9px;gap:4px;font-size:13px}
+ #keyGuide{width:100%;gap:6px 12px;margin:5px 0 2px;font-size:14px}
+ #keyGuide kbd{font-size:12px;padding:1px 5px}#keyGuide span{gap:5px}
+ .live #shop{display:none}
+}
+@media(max-width:500px){
+ #manual{padding:14px}.helpItem{grid-template-columns:64px 1fr;gap:5px}.moreKeys{gap:10px}
+ #manual .eyebrow{font-size:12px}#manual h2{font-size:20px}#manual .guideFoot button,.demoActions button{font-size:14px;padding:0 6px}
+ #help svg,#shop .shoplabel{display:none}#help{padding:0 7px}
+ #keyGuide{gap:6px 9px;font-size:13px}
+ #keyGuide kbd{font-size:11px;padding:1px 4px}
+ #keyGuide span{gap:4px}
+}
+@media(max-width:380px){#app:not(.live) .command{padding:8px}#app:not(.live) .controls>*{font-size:13px;padding:0 3px}#keyGuide{font-size:12px;column-gap:7px}#help{padding:0 5px}.brand svg{display:none}}
+@media(max-width:350px){#app:not(.live) .brand h1{font-size:14px}#app:not(.live) #shop{padding:4px;font-size:11px}}
+@media(max-height:650px){#manual{padding:13px 16px}.demoFeed{max-width:38svh}.guideFoot{margin-top:10px;padding-top:10px}.helpItem{padding:6px 0}#manual .guideLead{margin:5px 0}#manual .guideTop{padding-bottom:6px}}
+body{grid-template-columns:minmax(0,1fr)}
+#app,#app .prompt,#app .copy{min-width:0}
+@media(max-width:800px){
+ #app:not(.live) .controls #choose{min-width:0;width:0}
+ #app:not(.live) .controls button{flex:1 1 0;min-width:0}
+ #app:not(.live) .controls #go{min-width:0}
+ #app:not(.live) .controls{width:100%}
+ #app:not(.live) .prompt{max-width:100%}
+}
+@media(max-width:360px){
+ #keyGuide{gap:6px 10px}
+ #app:not(.live) .controls #choose{flex:1.35;padding:0 3px}
+ #app:not(.live) .controls #go{font-size:12px}
+}
+#keyGuide span{cursor:pointer}
+#keyGuide span:hover kbd{filter:brightness(1.45)}
+/* Night ledger and employee radio */
+.care svg,.care #medical{color:#ffb3a5}.care .number{font-size:1.29em}.care .number em{font-size:.76em}
+#app header{gap:clamp(11px,1.8vw,28px)}.care>div{white-space:nowrap}
+#ledger{display:flex;align-items:center;gap:14px;color:#d7e5e7;border-bottom:1px solid #29404a;font-size:clamp(13px,1.04vw,16px);padding:9px 2px}
+#sender{white-space:nowrap;color:#ffbd76;font-weight:bold}
+#ledgerMsg{flex:1}#due{color:var(--ok);white-space:nowrap}
+#app:not(.live) .layout{margin-top:10px}
+#app:not(.live) #rules .duty{display:none}
+#app.live #rules .duty{display:none}
+#app #rules .wire{background:linear-gradient(125deg,#132f31,#10252c);border-top:1px solid #39545a;min-height:92px;padding:10px 13px;color:#e0f6f2}
+#rules .wireHead{display:flex;align-items:center;gap:6px;color:#72e8c4;font-size:14px}
+.wireHead svg{width:17px;height:17px}#airInfo{margin-left:auto;font-size:12px;text-align:right;color:#c3d9d8}
+#airText{line-height:1.5;margin-top:5px;font-size:clamp(14px,1.02vw,17px)}
+.wire.quiet #airText{color:#b4cbcb}
+.feed .id{font:700 clamp(11px,.94vw,14px)/1.25 Tahoma,"Noto Sans Thai",sans-serif}
+.attr em{font-style:normal}.tired{color:#ffbf87}.trust{color:#85efce}
+.feed.veil:before{
+ content:'ภาพซ้อน • รอภาพนิ่ง';position:absolute;z-index:4;top:14%;left:50%;transform:translateX(-50%);
+ font:bold 13px Tahoma,"Noto Sans Thai",sans-serif;background:#093348de;border:1px solid #72eeff;color:#bffbff;white-space:nowrap;
+ padding:4px 10px;border-radius:4px
+}
+#app .feed.veil{box-shadow:inset 0 0 25px #6dd6ef}
+#statement{font-size:14px;line-height:1.65;color:#c5d5d9;margin-top:12px;white-space:pre-line}
+#why{white-space:pre-line}.dialog .stats{font-size:14px}
+#rules .condition{font-weight:bold}
+.labGuide{color:#c0d2d7;padding:10px 0;border-top:1px solid #314850;margin:8px 0 11px;font-size:14px}
+.labGuide summary{cursor:pointer;font-weight:bold;color:#ffd092}
+.labGuide p{line-height:1.6;margin:8px 0}
+#ot{inset:0;position:fixed;z-index:7;display:grid;place-items:center;background:#041014cc;overflow-y:auto;padding:12px;overscroll-behavior:contain}
+body:has(#ot:not([hidden])){overflow:hidden}
+.contract{background:linear-gradient(165deg,#14282e,#0d1a20 72%);border:1px solid #49636b;padding:21px;width:min(100%,525px);max-width:100%;min-width:0;box-shadow:0 17px 88px #000d;border-radius:10px;font-size:15px}
+.stamp strong{color:var(--accent);font-size:17px}.stamp span{color:#abc0c5;font-size:13px}
+.med{background:#0c171c;border:1px solid #324750;border-radius:6px;margin:14px 0;padding:12px 14px}
+.med span{color:#f1cccc;font-weight:bold}.med b{font:700 16px var(--mono);letter-spacing:-.5px}
+.treatment{position:relative;background:#29414b;height:7px;border-radius:2px;overflow:hidden;margin:10px 0}
+.treatment div{height:100%;position:absolute;inset:0 auto 0 0}
+#funded{background:var(--ok);z-index:1}
+#projected{background:repeating-linear-gradient(120deg,#587c79 0px 3px,#43605e 3px 6px)}
+#projectInfo{font-size:14px;color:#cedee0}
+.staffCard{display:flex;align-items:center;gap:15px;padding-bottom:16px}
+.staffCard canvas{position:static;width:66px;height:94px;flex:none;border:1px solid #2f4853;border-radius:5px;background:linear-gradient(135deg,#244553,#0d181c)}
+#condition{font-size:13px;margin:3px 0 5px;color:#8fdac6}#request{color:#f4e5ce;line-height:1.5}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.options button{padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;line-height:1.4}
+.options span:first-child{display:flex;align-items:center;gap:8px;width:100%;font-weight:bold}
+.options span:first-child b{margin-left:auto;font-family:var(--mono)}
+.options span+span{font-size:14px;color:#f1f4f4}
+#takeOT{background:#452f20;border-color:#b67942;color:#ffca8e}
+#declineOT{background:#12352e;border-color:#478977;color:#aaf3d5}
+#delegate{margin:10px 0;width:100%;display:flex;gap:12px;align-items:center;justify-content:center;padding:12px;color:#c5e2fc;background:#142e40;border-color:#385f7a;font-weight:bold}
+#delegate:disabled{background:#162328;border-color:#34474d;color:#a3b2b6}
+#costHint{font-size:13px;color:#c1d1d6;line-height:1.65;white-space:pre-line}
+@media(min-width:801px){
+ #app:not(.live) .layout{height:clamp(307px,calc(100svh - 270px),min(590px,41vw))}
+ #app .clock{white-space:nowrap}
+}
+@media(min-width:801px) and (max-height:840px){
+ #app:not(.live) .layout{height:clamp(274px,calc(100svh - 267px),41vw)}
+ #app #rules .wire{min-height:78px;padding:7px 11px}
+ #rules .wireHead{font-size:13px}#airText{font-size:14px}
+}
+@media(min-width:801px) and (max-height:681px){
+ #app:not(.live) .layout{height:max(266px,calc(100svh - 232px))}
+ #app:not(.live) #ledger{padding:6px 0}
+ #app #rules .rule{padding:4px 9px;gap:3px}
+ #app #rules .wire{min-height:66px;padding:6px 10px}
+ #airText{font-size:13px;line-height:1.35;margin-top:2px}
+ #app #rules .asideHead{padding:5px 10px}#app #rules .hint{display:none}
+}
+@media(min-width:801px) and (max-height:610px){
+ #app:not(.live) .layout{height:max(240px,calc(100svh - 201px))}
+ #app #rules .wire{min-height:54px;padding:4px 8px}
+ #app #rules .rule{padding:2px 8px;gap:1px}
+ #app #rules .condition,#app #rules .condition span,#app #rules .condition em{font-size:13px}
+ #app #rules .asideHead{padding:2px 8px}
+}
+@media(min-width:801px) and (max-width:1110px){
+ #app header{gap:11px}#app .stat svg,#app header .brand svg,#app #shop .shoplabel,#app #help svg{display:none}
+ #app .number{font-size:17px}#app .care .number{font-size:16px}
+ #app .feed .id{font-size:11px;right:7px}.feed .location{font-size:12px;left:7px}
+ #ledger{font-size:12px;gap:8px}#app #choose{font-size:13px}
+ #app #rules .wire{min-height:65px;padding:5px 10px}
+ #app #rules .rule{padding:3px 9px;gap:2px}
+ #airText{font-size:13px}
+}
+@media(min-width:801px) and (max-width:935px){
+ #app header{gap:7px}#app .stat{gap:0}#app h1{font-size:18px}
+ #app .tools #shop svg,#app .feed .attr{display:none}
+ #app .tools #help{padding:0 5px}
+}
+@media(min-width:801px) and (max-height:485px){#app #rules .rule{padding:1px 7px}#app #rules .asideHead{display:none}}
+@media(max-width:800px){
+ #app header{gap:6px 11px}
+ #ledger{flex-wrap:wrap;gap:4px 8px;padding:7px 0;font-size:12px}#ledgerMsg{order:2;flex-basis:100%}#due{margin-left:auto}
+ .stat.care>div{flex-direction:column;gap:0;align-items:flex-start}
+ .stat.care small{font-size:11px}.stat.care .number{font-size:14px}.stat.care .number em{font-size:11px}
+ #app .feed .id .attr{display:none}
+ #app #rules .wire{min-height:58px;padding:6px 10px}#rules .wireHead{font-size:13px}
+ #app #airText{font-size:13px;line-height:1.35;margin-top:3px}
+ .live #rules .rule.hot{min-height:0}
+ #app .care{flex:1.26}.stat.care>div{align-items:center}
+ .feed.veil:before{font-size:11px;top:21%}
+ #app #choose{font-size:12px}
+ .contract{font-size:14px;padding:14px}.options button{padding:10px}
+ #ot{padding:9px}
+}
+@media(max-width:485px){
+ .stamp strong{font-size:14px}.stamp span{font-size:11px}
+ .med{padding:9px 10px;margin:11px 0}.med span{font-size:12px}.med b{font-size:13px}
+ #condition,#costHint,#projectInfo{font-size:12px}
+ .staffCard{gap:10px;padding-bottom:10px}.staffCard canvas{width:53px;height:78px}
+ .staffCard h2{font-size:16px}#request{font-size:13px}
+ .options{gap:6px}.options button{padding:9px 7px;font-size:13px}.options span+span{font-size:12px}
+ .options span:first-child{gap:5px;flex-wrap:wrap}.options span:first-child b{font-size:12px}
+ #delegate{font-size:13px;text-align:left;padding:10px 8px;gap:8px}
+ #app .stat.care .number{font-size:13px}.care .number em{font-size:10px}
+ #app .stat{gap:3px}#app .stat>div{gap:2px}#app header{gap:5px}
+ #app .stat .number{font-size:15px}#app .stat .number em{font-size:11px}
+ #app .stat small{font-size:11px}
+}
+@media(max-width:390px){#app .stat>div{flex-direction:column;align-items:center;gap:0}.care .number em{display:none}}
+@media(max-height:570px){.contract{padding:12px}.staffCard{padding-bottom:7px}.med{margin:7px 0;padding:7px}.staffCard canvas{height:62px;width:42px}.options button{padding:8px}#delegate{margin:6px 0;padding:8px}#costHint{font-size:12px}}
+@media(min-width:801px) and (min-height:841px){
+ #app:not(.live) .layout{height:clamp(380px,calc(100svh - 342px),min(590px,41vw))}
+}
+@media(max-width:800px) and (max-height:590px) and (orientation:portrait){
+ #app.live .inplay .active{height:min(46vw,26svh)}
+ #app.live .inplay .feed:not(.active){height:9vw}
+ #app.live #rules .wire{min-height:48px;padding:4px 8px}
+ #app.live #airText{font-size:12px;margin-top:2px}
+}
+#jobs.done{color:var(--ok)}#quota{white-space:nowrap}
+#ot:focus{outline:none}
+/* Night shift 03  /  old surveillance terminal */
+:root{--accent:#ffc079;--ok:#79eece;--bad:#ff796f;--line:#2b3548;--dim:#a0afc0;--mono:Consolas,'Liberation Mono',monospace}
+body{background:radial-gradient(ellipse at 55% 18%,#192134,#0a101d 65%,#080e18);color:#f6f5ee}
+button,select{border-radius:5px;transition:filter .15s,box-shadow .16s,transform .16s}
+button:enabled:hover{filter:brightness(1.18)}
+button:enabled:active{transform:translateY(2px)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ffdf90;outline-offset:2px}
+#app:not(.live){width:100%;position:relative;min-height:100svh;padding:0;display:block;isolation:isolate}
+#app:not(.live) :is(.layout,#ledger,.command,footer,.brand,.stat,#trace,.spacer),#app.live :is(#front,#brandMark){display:none!important}
+#app:not(.live) header{position:absolute;inset:0 0 auto;z-index:3;display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;padding:clamp(13px,3.6vh,46px) 4.2vw 0;border:0;background:linear-gradient(#070e20b8,transparent)}
+#app:not(.live) header .tools{display:flex;align-items:center;gap:10px;margin:0;order:1;justify-content:flex-end;width:auto}
+#app:not(.live) header button{height:39px;color:#fff3dc;border-color:#d6e0ff47;background:#0b1426de;border-radius:5px;box-shadow:0 2px #040717a8}
+#app:not(.live) #help,#app:not(.live) #shop{padding:0 13px;width:auto;gap:7px;font-size:14px}
+#app:not(.live) #sound{width:40px}
+#app:not(.live) #wallet{color:#ffd19e}
+#brandMark{white-space:nowrap;display:flex;gap:6px;align-items:center;font:900 italic 23px/1 Arial,sans-serif;letter-spacing:-1.3px;color:#ffeecc}
+#brandMark span{display:inline-block;color:#182036;background:#ffc283;box-shadow:0 3px #e55760;padding:2px 6px 3px 4px;transform:skewX(-8deg)}
+#brandMark b{font:normal 13px Tahoma,'Noto Sans Thai',sans-serif;letter-spacing:1px;margin-left:9px;padding-left:14px;border-left:1px solid #ffffff61;color:#d1c8d2}
+#front{position:relative;overflow:hidden;min-height:max(100svh,490px);display:flex;align-items:center;background:#09101e}
+#street,#rainGlass{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rainGlass{background:linear-gradient(90deg,#070e1ff7 0%,#090e22ec 17%,#0a1126d6 29%,#0b122564 40%,transparent 55%),linear-gradient(0deg,#070d1cf7 0%,#0c13266c 14%,transparent 32%),repeating-linear-gradient(0deg,#02031819 1px,transparent 2px,transparent 4px)}
+#front:after{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 65px #060a182e;border:1px solid #949ab020}
+#poster{position:relative;width:clamp(306px,30vw,535px);margin:70px 0 104px 7vw;text-shadow:0 2px 4px #060a20}
+.kicker,.sub{display:flex;align-items:center;gap:13px;justify-content:center;font:700 clamp(11px,1.1vw,18px)/1 var(--mono);letter-spacing:4.8px;color:#ffcb8d}
+.kicker i,.sub i{flex:1;height:1px;background:linear-gradient(90deg,#ffbb7400,#f8ae6d)}
+.kicker i:last-child,.sub i:last-child{transform:rotate(180deg)}
+#logotype{width:100%;height:auto;display:block;overflow:visible;margin:clamp(9px,2svh,22px) 0;filter:drop-shadow(0 5px 8px #260e2b);shape-rendering:crispEdges}
+.sub{font:800 clamp(17px,1.55vw,29px)/1.25 Tahoma,'Noto Sans Thai',sans-serif;color:#ffe4bf;letter-spacing:5px}
+.sub i{background:linear-gradient(90deg,transparent,#fb775d)}
+.goalText{font-size:clamp(15px,1.28vw,21px);line-height:1.75;text-align:center;color:#e8e2e7;margin:clamp(11px,2.8svh,32px) -8px}
+.goalText b{display:inline;color:#ffce8f;font-family:var(--mono)}
+#route,#enterGame{display:flex;align-items:stretch;gap:11px}
+#route button,#poster #choose,#enterGame button{min-width:0;font-size:clamp(14px,1.09vw,18px);font-weight:700;color:#e9e4ed;display:flex;gap:8px;justify-content:center;align-items:center;padding:3px 13px;background:#121b31eb;border:1px solid #46516b;box-shadow:0 3px #070b19;height:clamp(39px,6.45svh,51px);border-radius:4px}
+#poster #choose{display:block;flex:1;max-width:none;outline-offset:3px;background-color:#10182d;color:#ffe3b8;cursor:pointer}
+#briefBtn,#practiceNow{width:35%}
+#enterGame{margin-top:12px}
+#enterGame button{height:clamp(47px,7.7svh,66px)}
+#enterGame #go{flex:1;justify-content:center;gap:10px;background:linear-gradient(#ffce87,#ffac61);color:#271828;border:1px solid #ffe2a9;font-size:clamp(16px,1.36vw,24px);box-shadow:0 4px #ad4843,0 0 24px #ff6c392b}
+#go kbd{font-size:.68em;padding:3px 5px;font-weight:bold;border-radius:3px}
+#go span{font-size:1.15em}
+#briefBtn svg{width:18px}
+#introFooter{position:absolute;inset:auto 4.2vw 0;display:flex;justify-content:space-between;align-items:center;min-height:clamp(65px,11.5svh,108px);border-top:1px solid #9bc0d03b}
+#teamLine,#teamLine>div,.startKeys,.startKeys span{display:flex;align-items:center}
+#teamLine{gap:clamp(10px,2vw,42px)}
+#teamLine>div{gap:8px}
+#teamLine canvas,.crewTile canvas{position:relative;display:block;inset:auto;background:#16233a;border:1px solid #384560;border-radius:4px;width:42px;height:42px}
+#teamLine b{font-size:15px;color:#fff0d8}
+#teamLine span{font-size:12px;color:#c8ccdc}
+.startKeys{gap:1.6vw;font-size:clamp(12px,1.08vw,18px);color:#d5deed;font-weight:700}
+.startKeys span{gap:8px}
+.startKeys kbd{padding:3px 7px;font-size:.91em;color:var(--ok);background:#204d533d;opacity:1}
+.startKeys span:nth-child(2) kbd{color:#ff9189}.startKeys span:last-child kbd{color:#ffd095}
+#timeCode{position:absolute;right:4.2%;bottom:14.3%;font:bold 12px var(--mono);letter-spacing:1.5px;color:#ffe4c8;text-shadow:0 1px 3px #080b12}
+#timeCode i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff594c;animation:blink 2s infinite}
+#blackCat{border:0;box-shadow:none;position:absolute;left:75.5%;top:62%;width:6%;height:9%;background:transparent}
+@media(min-width:801px) and (max-height:665px){
+ #poster{width:clamp(288px,28vw,398px);margin:55px 0 80px 7%}
+ #app:not(.live) header{padding-top:15px}#logotype{width:min(100%,54svh);margin:8px auto}
+ .goalText{margin:9px 0;font-size:15px}.sub{font-size:16px}
+ #introFooter{min-height:59px}#teamLine canvas{width:37px;height:37px}
+}
+@media(min-width:801px) and (max-width:1010px){
+ #poster{margin-left:4%}#teamLine{gap:10px}#teamLine span{font-size:11px}
+ #teamLine canvas{width:32px;height:36px}#teamLine>div{gap:5px}
+ #teamLine b{font-size:13px}.startKeys{gap:10px}.startKeys span{gap:5px}
+}
+@media(min-width:801px) and (max-height:540px){
+ #front{min-height:410px}#poster{margin:51px 0 46px 6vw;width:300px}
+ #logotype{width:218px;margin:3px auto 6px}#app:not(.live) header{padding-top:7px}
+ #app:not(.live) header button{height:32px}#brandMark{font-size:19px}.sub{font-size:14px}
+ .goalText{margin:6px 0;font-size:13px;line-height:1.45}.kicker{display:none}
+ #route button,#poster #choose,#enterGame button{height:34px;font-size:13px}
+ #enterGame{margin-top:8px}#introFooter{min-height:42px}#teamLine canvas{height:30px;width:30px}
+}
+@media(max-width:800px){
+ #front{flex-direction:column;min-height:100svh;justify-content:flex-start;padding-bottom:7px}
+ #street{width:170%;height:clamp(276px,84vw,480px);top:0;left:-65%}
+ #rainGlass{height:clamp(276px,84vw,480px);background:linear-gradient(#09101e48,transparent 28%,transparent 60%,#09101e 94%)}
+ #app:not(.live) header{padding:11px 4% 0}#app:not(.live) header .tools{gap:6px}
+ #app:not(.live) header button,#app:not(.live) #sound{height:33px;width:34px}
+ #app:not(.live) #help,#app:not(.live) #shop{font-size:13px;padding:0 8px}
+ #brandMark{font-size:17px}#brandMark b,#timeCode{display:none}
+ #poster{margin:clamp(204px,60vw,322px) 0 14px;width:min(89%,405px)}
+ #logotype{width:min(80%,288px);margin:9px auto 11px;filter:drop-shadow(0 2px 4px #080d24)}
+ .sub{font-size:16px}.kicker{font-size:12px}
+ #introFooter{position:relative;inset:auto;min-height:0;flex-direction:column-reverse;gap:14px;width:92%;padding:13px 0}
+ .startKeys{gap:4vw;font-size:13px}.startKeys span{gap:5px}.startKeys kbd{padding:2px 5px}
+ #teamLine{justify-content:space-between;gap:9px;width:100%;max-width:424px}
+ #teamLine canvas{width:35px;height:35px}#teamLine>div{gap:6px}
+ #teamLine span{font-size:10px}#teamLine b{font-size:13px}
+ .goalText{font-size:15px;margin:12px 0;line-height:1.55}
+ #enterGame{margin-top:10px}#enterGame button{height:47px}#poster #choose,#route button{height:39px}
+ #blackCat{left:65%;width:10%;height:8%;top:clamp(169px,51vw,286px)}
+}
+@media(max-width:800px) and (max-height:731px){
+ #poster{margin-top:min(34svh,55vw)}#street,#rainGlass{height:min(47svh,80vw)}
+ #logotype{width:217px;margin:6px auto}.goalText{font-size:14px;margin:8px 0}.sub{font-size:14px}
+ #introFooter{gap:10px;padding:9px 0}.startKeys{font-size:12px;gap:3vw}
+ #blackCat{top:min(28svh,49vw)}#teamLine canvas{width:29px;height:30px}
+}
+@media(max-width:359px){
+ #teamLine span{display:none}#teamLine{justify-content:space-around}.startKeys{gap:6px;font-size:11px}#briefBtn svg,#poster kbd{display:none}
+ #app:not(.live) #shop,#app:not(.live) #help{font-size:12px;padding:0 6px}
+ #brandMark{font-size:15px}
+}
+/* Field guide, signal meter and staff strip */
+#brief,#manual,#desk,.contract,.dialog{background:linear-gradient(148deg,#1a2539,#0f1727 70%);color:#f1f2fa;border-color:#46526c;border-radius:9px;box-shadow:inset 0 2px #8190b622,0 16px 65px #0008}
+#brief{width:min(450px,94vw);padding:22px;max-height:94svh;border:1px solid #47566b}
+#brief::backdrop,#manual::backdrop{background:#060913d9}
+#closeBrief{width:36px;height:36px}.briefLead{line-height:1.6;color:#ffd49e;margin:14px 0;font-size:15px}
+.briefRow{display:flex;align-items:center;gap:16px;padding:9px 0;border-top:1px solid #39445a;font-size:15px}.briefRow b{font:700 18px var(--mono);color:#7ce0ca}.briefRow strong{color:#9bafc6}
+#ack{width:100%;height:44px;margin-top:16px}
+.fieldGuide{background:#091322;border:1px solid #304158;color:#d8def0;padding:13px;font-size:14px;line-height:1.52;border-radius:6px}
+.fieldGuide b{color:#ffc17e}.fieldGuide strong{color:#ff9586}.fieldGuide p{margin-top:6px}.fieldGuide i{color:var(--ok);font-style:normal}
+#trace{display:flex;align-items:center;gap:12px;background:#101d2d;color:#99e3d4;min-height:35px;border-radius:4px;font-size:14px;padding:5px 12px;margin-top:9px;border:1px solid #2e4353}
+#trace.approach{color:#ffd4a7;border-color:#674738;background:linear-gradient(100deg,#32252b,#1f202e)}
+#trace.danger{color:#ffece6;border-color:#b5484d;background:linear-gradient(100deg,#862734,#412334)}
+#trace svg{height:20px;width:20px}
+#traceLine{height:7px;position:relative;flex:1;background:#070e1cbf;border-radius:1px}
+#traceLine:after{position:absolute;inset:0;content:'';background:repeating-linear-gradient(90deg,transparent 0,transparent calc(5% - 3px),#0b1324 5%)}
+#traceLine i{display:block;width:var(--reach,0%);height:100%;background:linear-gradient(90deg,#ebb06f,#ff634e);border-radius:1px;box-shadow:0 0 9px #ff5e542b}
+#traceLine em{width:4px;height:13px;position:absolute;left:clamp(0%,var(--reach,0%),99%);top:-3px;background:currentColor;box-shadow:0 0 7px currentColor}
+#rescue{font-weight:600}#app.live header{border-bottom:0;padding-bottom:0}
+#app.live .command{background:linear-gradient(110deg,#1b273c,#101b2d);border-color:#3b4b62}
+#app.live .feed{border-color:#45516a;border-radius:6px}
+#app .feed.active{outline:2px solid var(--accent);outline-offset:-2px;box-shadow:0 0 17px #ffad5521}
+#app.live .feed .label{background:#101b2cdb;color:#f1f1f4;top:8px;left:9px;padding:4px 9px;border:1px solid #d2e9ff39;border-radius:4px;font-size:13px}
+#app.live .feed.active .label{color:#211b29;background:var(--accent);text-shadow:none}
+#app.live .feed .rec{top:13px;right:13px}
+#app.live .feed .id{font-size:13px}
+#app.live .feed.haunted{border-color:#f16262;box-shadow:inset 0 0 21px #f124334d}
+#app .haunted .rec{font-size:0}
+#app .haunted .rec:after,#app .assisting .rec:after,#app .resting .rec:after{content:'พบเงา';display:inline-block;background:#8c2334;color:white;font:bold 12px Tahoma,'Noto Sans Thai',sans-serif;padding:2px 6px 2px;border-radius:3px}
+#app .assisting .rec,#app .resting .rec{font-size:0}#app .assisting .rec:after{content:'ไปช่วย';background:#216b62}#app .resting .rec:after{content:'พักเอง';background:#244366}
+#app.live.redZone .feed.active{outline-color:#ff655e;box-shadow:0 0 16px #ff453e64}
+#app.live.redZone .feed.active .label{background:#ff7771}
+#app.live.redZone #stop{background:#b32f3f;border-color:#ff9089;color:white;box-shadow:0 0 20px #ff403d49}
+#app.live.redZone #title{color:#ff847b}
+#app.live #rules{background:#111c2d;border-color:#33425a}
+#app .asideHead{background:#19243a}
+#app.live #rules .hot{background:linear-gradient(90deg,#412d2a,#25212a);border-color:#feb771}
+#app.live #rules .rule:not(.hot) .ruleName strong{color:#92e5d3;background:#193339}
+#app.live #rules #wire{background:linear-gradient(110deg,#152c38,#112131);border-color:#31445a}
+#wave{display:flex;gap:2px;align-items:center;height:18px}
+#wave i{display:inline-block;height:var(--w);width:2px;background:currentColor;animation:pulse .58s alternate infinite;opacity:.68}
+.quiet #wave i{animation:none;height:2px}
+@keyframes pulse{from{transform:scaleY(.23)}to{transform:scaleY(1)}}
+/* Reserve space for both three-digit readings, even with a long activity label. */
+#crew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;border-top:1px solid #344159;background:#0d1626;padding:9px 10px;container-type:inline-size}
+.crewTile{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1px 5px;position:relative;line-height:1.2}
+.crewTile+.crewTile:before{content:"";position:absolute;left:-6px;top:2px;bottom:2px;width:1px;background:#28374c}
+.crewTile canvas{width:25px;height:25px}
+.crewTile b{display:flex;align-items:baseline;gap:4px;font-size:13px;color:#ecf4ff;white-space:nowrap}
+.crewTile b small{font:700 11px/1.3 Tahoma,'Noto Sans Thai',sans-serif;color:#ffca86}
+.crewTile.rescuer b small{color:#7cfde7}.crewTile.tracked b small{color:#ff938c}
+.crewMetric{grid-column:1/-1;display:grid;grid-template-columns:2.35em minmax(0,1fr) max-content;gap:4px;align-items:center;font:600 12px/1.32 Tahoma,'Noto Sans Thai',sans-serif;color:#cad7e7;white-space:nowrap;--value:#ffba88}
+.crewMetric:last-child{--value:#7ef1cf}
+.crewMetric strong{text-align:right;font:700 12px/1.15 var(--mono);color:var(--value);min-width:3ch;justify-self:end}
+.crewMetric span{background:#2b374c;height:4px;border-radius:1px}
+.crewMetric i{display:block;background:var(--value);height:100%;border-radius:1px}
+@container (max-width:310px){
+ .crewTile{column-gap:3px}.crewTile canvas{width:20px;height:20px}
+ .crewTile b{font-size:12px;gap:3px}.crewTile b small{font-size:10px}
+ .crewTile .crewMetric{gap:3px;font-size:11px}
+}
+#app .tools button{background:#172337;border-color:#394963}#app #help{border-color:#4a6470}
+#app #work{background:linear-gradient(#1d4d45,#163932);border-color:#429880}
+#app #stop{background:linear-gradient(#632f3a,#44252f);border-color:#c26163}
+#app .copy #title{line-height:1.36}
+#app #segments i{background:#303a53}
+#app.live #shop:disabled{opacity:.7}
+#ot .contract{border-top:3px solid #ffb473}
+#ot .med{background:#0c1423;border-color:#2e415e}
+#ot .staffCard canvas{background:linear-gradient(145deg,#334b5f,#112134);border-color:#415b6d}
+.ending .dialog{border-top:3px solid var(--ok)}.ending.bad .dialog{border-top-color:#f16a5b}
+#cover .dialog .stats{border-color:#3f495e}
+@media(min-width:801px){
+ #app.live{width:min(100%,1580px,calc(151svh + 245px));padding:clamp(12px,2vh,30px) clamp(14px,2vw,32px)}
+ #app.live .layout{height:clamp(292px,calc(100svh - 315px),min(43vw,650px));margin:12px 0;gap:14px;grid-template-columns:minmax(0,1fr) clamp(285px,26.5%,392px)}
+ #app.live .grid{aspect-ratio:auto}
+ #rules .asideHead{padding:11px 14px}
+ #rules .hint{font-size:13px}
+}
+@media(min-width:801px) and (max-height:840px){
+ #app.live .layout{height:clamp(270px,calc(100svh - 257px),43vw);margin:9px 0;gap:10px}
+ #app.live #rules .asideHead{padding:7px 12px}
+ #app.live #rules .hint{display:none}
+ #app.live #rules .rule{gap:2px;padding:4px 10px}
+ #app.live #rules #wire{min-height:69px;padding:6px 10px}
+ #app.live .command{min-height:80px;padding:10px 14px}
+ #crew{padding:6px 9px}
+}
+@media(min-width:801px) and (max-height:680px){
+ #app.live .layout{height:clamp(253px,calc(100svh - 225px),43vw);margin:7px 0}
+ #trace{min-height:29px;padding:3px 9px;margin-top:6px;font-size:13px}
+ #app.live #rules .asideHead{padding:4px 10px}
+ #app.live .command{padding:7px 12px;min-height:73px}
+ #app.live #rules .rule{gap:2px;padding:3px 9px}
+ #app.live #rules #wire{min-height:55px;padding:4px 10px}
+ #crew{padding:4px 8px}
+ .crewTile canvas{width:20px;height:20px}.crewTile .crewMetric{line-height:1.23}
+}
+@media(min-width:801px) and (max-width:1170px){
+ #app.live #crew{padding-inline:7px;column-gap:10px}
+ .crewTile+.crewTile:before{left:-5px}
+ #app.live .feed .id{font-size:11px}
+ #app.live .layout{grid-template-columns:minmax(0,1fr) 282px}
+ #app.live .feed .label{font-size:11px}
+}
+@media(min-width:801px) and (max-height:610px){
+ #app.live #crew,#app.live #rules .asideHead{display:none}
+ #app.live .layout{height:max(242px,calc(100svh - 197px))}
+ #app.live .command{min-height:62px;padding:5px 12px}
+ #app.live{padding-block:6px}
+ #app.live #rules .rule{gap:1px;padding:2px 8px}
+ #app.live footer{display:none}
+}
+@media(min-width:801px) and (max-height:490px){
+ #app.live{padding-block:3px}
+ #app.live .layout{height:max(210px,calc(100svh - 170px));margin:4px 0}
+ #app.live #rules .rule{padding:1px 6px;gap:0}
+ #trace{margin-top:2px}
+ #app.live .feed .label{padding:2px 4px}
+}
+@media(max-width:800px){
+ #app.live #crew{display:none}
+ #trace{margin-top:6px;padding:4px 8px;min-height:31px;font-size:12px;gap:6px;position:relative;justify-content:space-between;order:0}
+ #traceLine{position:absolute;height:3px;bottom:0;left:0;right:0}
+ #traceLine em{height:6px;top:-1px}
+ #trace svg{display:none}
+ #app.live .feed .label{font-size:11px;top:4px;left:5px;padding:3px 7px}
+ #app.live .feed:not(.active) .label{font-size:10px;padding:1px 4px}
+ #app.live .feed:not(.active) .rec{display:none}
+ #app.live .feed .id{font-size:12px}
+ #app.live #rules #wire{padding:5px 10px}
+ #app.live .command{min-height:0}
+}
+@media(max-width:370px){
+ #trace{font-size:11px}#wave{display:none}
+ #app.live .inplay .active{height:min(45vw,27vh)}#app.live #rules #wire{min-height:46px;padding:3px 8px}
+}
+@media(prefers-reduced-motion:reduce){#wave i,#timeCode i{animation:none}}
+#logotype,#logotype path{stroke:none;stroke-width:0}
+/* A shift receipt comes off the store printer when a run ends. */
+#receiptHead,#receiptMark,#receiptBar,.ending #pausedCrew{display:none}
+#pausedCrew{font-size:12px;color:#afdbcb;margin-top:12px;line-height:1.6}
+#cover.ending{background:#060b19ca}
+#cover.ending .dialog{
+ position:relative;color:#27293b;width:min(465px,100%);border:0;box-shadow:0 15px 60px #030410b5;
+ border-radius:1px;--paper:#fff3d6;background-color:var(--paper);
+ background-image:repeating-linear-gradient(0deg,#482f0705 0 1px,transparent 1px 4px);
+ padding:21px 27px 25px;animation:receipt .28s steps(9) both
+}
+#cover.ending .dialog:before,#cover.ending .dialog:after{content:'';position:absolute;inset:auto 0 100%;height:7px;background:linear-gradient(135deg,transparent 50%,var(--paper) 50%) 0 0/12px 7px,linear-gradient(-135deg,transparent 50%,var(--paper) 50%) 0 0/12px 7px}
+#cover.ending .dialog:after{inset:100% 0 auto;transform:rotate(180deg)}
+#cover.ending #receiptHead{display:block;padding-bottom:10px;margin-bottom:13px;border-bottom:1px dashed #655e53;font:900 16px var(--mono);letter-spacing:1.8px;color:#343347;text-align:center}
+#cover.ending #status{color:#366159!important;font-size:13px}
+#cover.ending.bad #status{color:#a03534!important}
+#cover.ending #result{font-size:clamp(21px,2vw,29px);margin:7px 0}
+#cover.ending #why,#cover.ending #statement{color:#393340;line-height:1.48;font-size:15px}
+#cover.ending #stats{font-size:14px;color:#43333f;border-block:1px dashed #8d8277;margin:11px 0;padding:8px 0}
+#cover.ending #receiptBar{display:block;margin:12px 0;text-align:center;font-size:13px;font-weight:700;color:#585259;white-space:pre-wrap}
+#cover.ending #receiptMark{display:block;text-align:center;margin:12px auto 0;width:155px}
+#receiptMark div{height:22px;background:repeating-linear-gradient(to right,#191829 0 2px,transparent 2px 3px,#191829 3px 4px,transparent 4px 7px,#191829 7px 11px,transparent 11px 13px,#191829 13px 14px,transparent 14px 16px,#191829 16px 18px,transparent 18px 23px)}
+#receiptMark small{font:700 10px var(--mono);letter-spacing:2px;margin-top:4px}
+#cover.ending #again{height:50px;margin-top:14px;color:#fff5dd;border-color:#253447;background:#17283d}
+#cover.ending.bad #again{background:#983b41;border-color:#792d3b}
+#cover.ending .return button{background:#e9dec3;color:#242333;border-color:#c1b7a3;margin-top:9px}
+#cover.ending .return{margin-top:0}
+@keyframes receipt{from{clip-path:inset(-3% -3% 91% -3%)}to{clip-path:inset(-3%)}}
+@media(prefers-reduced-motion:reduce){#cover.ending .dialog{animation:none}}
+@media(max-width:415px),(max-height:615px){
+ #cover.ending .dialog{padding:15px 16px}
+ #cover.ending #receiptHead{padding-bottom:7px;margin-bottom:7px;font-size:14px}
+ #cover.ending #status{font-size:11px}
+ #cover.ending #why,#cover.ending #statement{font-size:14px}
+ #cover.ending #receiptBar,#cover.ending #stats{font-size:12px}
+ #cover.ending #receiptMark{margin-top:5px}
+ #cover.ending #receiptMark div{height:16px}
+ #cover.ending #again{height:44px;margin-top:9px}
+}
+@media(max-height:484px){#cover.ending #receiptMark{display:none}#cover.ending{place-items:start center}}
+#trace:not(.approach):not(.danger) #traceLine{opacity:.38}
+#trace:not(.approach):not(.danger) #traceLine em{display:none}
+
+</style></head>
+<body>
+<main id="app">
+<section id="front">
+ <canvas id="street" width="640" height="360" aria-hidden="true"></canvas>
+ <div id="rainGlass"></div>
+ <div id="poster">
+  <div class="kicker"><i></i><span>00:00 — 06:00</span><i></i></div>
+  <svg id="logotype" viewBox="0 0 196 77" role="img" aria-label="NIGHT SHIFT"></svg>
+  <div class="sub"><i></i> กะต้องห้าม <i></i></div>
+  <div class="goalText" id="missionText"></div>
+  <div id="route"><select id="choose" aria-label="เลือกคืน"></select><button id="briefBtn"><svg viewBox="0 0 24 24"><path d="M4 4h6l2 3h8v13H4zM8 12h8m-8 4h6"/></svg>แฟ้มกะ</button></div>
+  <div id="enterGame"><button class="primary" id="go">เริ่มกะ <kbd>ENTER</kbd> →</button><button id="practiceNow">ซ้อมกดปุ่ม</button></div>
+ </div>
+ <div id="introFooter">
+  <div id="teamLine"></div><div class="startKeys"><span><kbd>1</kbd> ทำงานต่อ</span><span><kbd>2</kbd> สั่งหยุด</span><span><kbd>SPACE</kbd> ค้าง / จับจังหวะ</span></div>
+ </div>
+ <div id="timeCode"><i></i> CAM 00 &nbsp;·&nbsp; <span>23:59:00</span></div>
+ <button id="blackCat" aria-label="ตามหาแมวที่หน้าร้าน" title="เหมียว…"></button>
+</section>
+
+<header><div id="brandMark"><span>24</span> MART <b>สาขา 013</b></div>
+<div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M43 28A20 20 0 1 1 21 4a18 18 0 0 0 22 24Z" fill="currentColor" stroke="none"/><path d="M31 5v12m-6-6h12m3 6v6m-3-3h6"/><path stroke="#0d191f" d="M1 27h30M2 32h39M4 37h34"/></svg><div><h1>NIGHT SHIFT</h1><small id="night">กะต้องห้าม</small></div></div>
+<div class="spacer"></div>
+<div class="stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><div><small>เวลาในร้าน</small><div class="number"><span id="clock">00:00</span><em> / 06:00</em></div></div></div>
+<div class="stat"><svg viewBox="0 0 24 24"><path d="M8 4H4v17h16V4h-4M8 2h8v5H8zM8 14l3 3 5-6"/></svg><div><small>งานสำเร็จ</small><div class="number"><span id="jobs">0</span><em id="quota"> / 5</em></div></div></div>
+<div class="stat care"><svg viewBox="0 0 24 24"><path d="M12 21 4 13C-3 6 6-1 12 6 18-1 27 6 20 13z"/><path d="M3 11H8L10 8l3 7 2-4h6"/></svg><div><small id="careName">ค่ารักษาลูก</small><div class="number"><span id="medical">฿0</span><em> / 36,000</em></div></div></div><span id="alive" hidden>3</span>
+<div class="tools">
+<button id="help" aria-haspopup="dialog" aria-label="วิธีเล่น" title="วิธีเล่น (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9a2.8 2.8 0 1 1 4.1 2.5q-1.3.7-1.3 2.2M12 17v.1"/></svg>วิธีเล่น</button>
+<button id="shop" title="ร้านค้าและบันทึกเกม" aria-label="เปิดร้านค้าและบันทึกเกม"><svg viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M5 12v8h14v-8M10 20v-5h4v5"/><path d="M3 10q2 5 6 0 3 5 6 0 3 5 6 0M9 10l1-6m5 6-1-6"/></svg><span class="shoplabel">ร้านค้า</span><span id="wallet">฿0</span></button>
+<button id="sound" aria-label="เปิดหรือปิดเสียง" title="เปิด / ปิดเสียง (M) • ปรับระดับในเมนูพักเกม"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="pause" title="พักเกม / ปรับเสียง (P)" aria-label="พักเกมและปรับเสียง" disabled><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+<button id="reset" title="เริ่มกะใหม่ (R)" aria-label="เริ่มกะใหม่" disabled><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg></button>
+</div></header><section id="trace" aria-live="polite">
+ <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5M2 12h3m14 0h3M12 2v3m0 14v3"/></svg>
+ <b id="traceTitle">เรดาร์เงา</b>
+ <div id="traceLine"><i></i><em></em></div>
+ <span id="rescue"></span>
+</section>
+
+
+<div id="ledger"><div id="sender">ภาคิน</div><div id="ledgerMsg"></div><strong id="due"></strong></div>
+<div class="layout">
+<section id="grid" class="grid" aria-label="ภาพจากกล้องวงจรปิด"></section>
+<aside id="rules">
+<div class="asideHead"><div class="row"><h2>ทีมและกฎประจำกล้อง</h2><span class="eyebrow"><span id="levelID">NIGHT 01</span></span></div><p class="hint">ตรงกฎให้หยุด • ถ้าไม่ตรงให้ทำงานต่อ</p></div>
+<div id="crew"></div><div class="wire" id="wire"><div class="wireHead"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-8v6"/></svg><strong id="airName"></strong><span id="wave" aria-hidden="true"></span><span id="airInfo"></span></div><div id="airText"></div></div>
+<div class="duty"><div>ภาพไม่ตรงกฎ → <strong>ทำงานต่อ</strong> เพื่อเก็บงาน</div><div>ตรงกับกฎ → <strong class="red">สั่งหยุด</strong> เพื่อเอาตัวรอด</div><div>หมดเวลา เสียงาน 1 ครั้ง หรือเสียชีวิตถ้าเจอผี</div></div>
+</aside>
+</div>
+<section id="ot" tabindex="-1" hidden>
+ <div class="contract" role="dialog" aria-modal="true" aria-labelledby="offerName">
+  <div class="row stamp"><strong id="offerId">งานพิเศษ</strong><span>ไม่จับเวลา • ไม่หักโควตา</span></div>
+  <div class="med"><div class="row"><span id="medLabel">ค่ารักษาลูกของภาคิน</span><b id="currentCare"></b></div><div class="treatment"><div id="funded"></div><div id="projected"></div></div><div id="projectInfo"></div></div>
+  <div class="staffCard"><canvas id="portrait" width="64" height="95"></canvas><div><h2 id="offerName"></h2><div id="condition"></div><p id="request"></p></div></div>
+  <div class="options">
+   <button id="takeOT"><span><kbd>1</kbd> รับงาน <b>+฿2,000</b></span><span id="takeCost"></span></button>
+   <button id="declineOT"><span><kbd>2</kbd> ให้พัก <b>+฿0</b></span><span id="restCost"></span></button>
+  </div>
+  <button id="delegate"><kbd>SPACE</kbd><span></span></button>
+  <div id="costHint"></div>
+ </div>
+</section>
+
+<section class="command">
+<div class="prompt"><div class="timing" id="timer" hidden><b id="secs">6.0</b><small>SEC LEFT</small></div>
+<div class="copy"><b id="title">พาทั้ง 3 คนรอดถึง 06:00 น. และทำงานอย่างน้อย 5 งาน</b>
+<p id="message">ดูกล้องกรอบส้ม • มี 10 เหตุการณ์ งานปกติ 6 ครั้ง • เวลาตัดสินใจลดจาก 6 เหลือ 4 วินาที</p>
+<div id="keyGuide" aria-label="ปุ่มที่ใช้เล่น">
+ <span class="hintWork"><kbd>1</kbd> ทำงานต่อ</span>
+ <span class="hintStop"><kbd>2</kbd> สั่งหยุด</span>
+ <span class="hintSpace"><kbd>SPACE</kbd> กดค้าง / จับจังหวะ</span>
+</div>
+<div id="skill" hidden><div id="zone"></div><div id="needle"></div><div id="charge"></div></div>
+<div class="rail" hidden id="rail"><div id="bar"></div></div></div></div>
+<div class="controls"><button id="action" hidden>SPACE</button><button id="work" hidden><kbd>1</kbd> ทำงานต่อ</button><button id="stop" hidden><kbd>2</kbd> สั่งหยุด</button></div>
+</section>
+<footer><span id="round">SHIFT 00 / 10</span><div id="segments"></div><span class="soundNote">P พัก / ปรับเสียง　 M เปิด–ปิดเสียง</span><span>LAB 03</span></footer>
+</main>
+<div class="cover" id="cover" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="result"><div id="receiptHead"></div><div id="status" class="eyebrow"></div><h2 id="result"></h2><p id="why"></p><div class="stats" id="stats"></div><div id="statement"></div><div id="receiptBar"></div><div id="receiptMark"><div></div><small id="receiptCode"></small></div><div id="pausedCrew"></div>
+<div id="audioPanel" hidden>
+<div class="mixRow"><label for="musicLevel">ดนตรีและบรรยากาศ</label><input id="musicLevel" type="range" min="0" max="100" value="72"><output id="musicOut" for="musicLevel">72%</output></div>
+<div class="mixRow"><label for="effectLevel">เสียงเหตุการณ์</label><input id="effectLevel" type="range" min="0" max="100" value="85"><output id="effectOut" for="effectLevel">85%</output></div>
+<div class="mixBtns"><button id="pauseHelp">วิธีเล่น</button><button id="sample">ลองฟังเสียง</button><button id="muteBtn">ปิดเสียง</button></div>
+</div><button id="again" class="primary"></button><div class="return"><button id="back">เลือกคืน</button><button id="browse">ร้านค้า</button></div></section></div>
+<div class="cover" id="market" hidden>
+<section id="desk" role="dialog" aria-modal="true" aria-label="ร้านค้าและบันทึกเกม">
+<div class="row deskTop"><div><div class="eyebrow">24 MART / STAFF ONLY</div><h2>ห้องพักพนักงาน</h2></div><strong id="bank"></strong><button id="close" aria-label="ปิดร้านค้า">✕</button></div>
+<div id="tabs"><button>อัปเกรดร้าน</button><button>แต่งตัว</button><button>บันทึกเกม</button></div>
+<div id="items"></div>
+<p id="notice" role="status"></p>
+</section></div>
+<dialog id="brief" aria-labelledby="briefTitle"><div class="row"><h2 id="briefTitle">แฟ้มประจำกะ</h2><button type="button" id="closeBrief" aria-label="ปิดแฟ้ม">✕</button></div><article id="briefText"></article><button class="primary" id="ack">รับทราบ</button></dialog>
+<dialog id="manual" aria-labelledby="manualHeading">
+ <div class="row guideTop"><div><div class="eyebrow" id="helpState">NIGHT SHIFT</div><h2 id="manualHeading">วิธีเล่น</h2></div><button id="dismiss" aria-label="ปิดคู่มือ">✕</button></div>
+ <div id="guideText">
+  <p id="guideGoal"></p>
+  <p class="guideLead">ดูกล้องกรอบส้ม แล้วเทียบภาพกับกฎของกล้องหมายเลขเดียวกัน</p>
+  <div class="helpItem hintWork"><kbd>1</kbd><div><b>ทำงานต่อ</b>ภาพไม่ตรงกับกฎคืนนี้ เก็บงานเพิ่ม 1 งาน</div></div>
+  <div class="helpItem hintStop"><kbd>2</kbd><div><b>สั่งหยุด</b>ภาพตรงกับกฎ รีบหยุดพนักงานก่อนหมดเวลา</div></div>
+  <div class="helpItem hintSpace"><kbd>SPACE</kbd><div><b>รับมือเหตุพิเศษหลังสั่งหยุด</b>ไฟดับ ให้กดค้างจนเต็มแถบ<br>คลื่นแทรก ให้กดครั้งเดียวตอนขีดขาวเข้าเขตสีเขียว</div></div>
+  <p class="guideLead">หมดเวลาในภาพปกติจะเสียงาน 1 งาน ถ้าเจอผีจะเสียชีวิต<br>ใช้แป้นพิมพ์ คลิกเมาส์ หรือแตะปุ่มบนจอก็ได้</p>
+  <div class="fieldGuide"><b>ถ้าได้ยินเสียงฝีเท้า</b>
+<p><i>เงาขอบแดงกำลังมา</i> • ยังใช้กฎกล้อง ถ้าปลอดภัย กด 1 ก่อนเงาถึงตัวจะได้งาน เงาซ้อนสีฟ้าจะจางเอง เงาขอบแดงที่เดินเข้ามาด้านข้างแยกจากเงาดำท้ายชั้นในกฎกล้อง 02</p>
+<p><strong>เงาถึงตัว</strong> • สั่งหยุด 2 เสมอ แม้ภาพเดิมจะปกติ คนรอดแต่งานรอบนี้ไม่ได้ เงาจะตามมาเร็วขึ้นอีกครั้ง</p>
+<p>เพื่อนที่ไว้ใจตั้งแต่ 85 และล้าต่ำกว่า 70 จะวิ่งมาช่วย แบ่งความล้าคนละ 10 หากเงาถึงตัว ถ้าสั่งพลาดทั้งคู่เสี่ยงตาย ถ้าไม่มีคนช่วย คนเดียวรับความล้า 20</p>
+<p>เมื่อความล้าถึง 75 พนักงานจะพักเองขณะว่างจากงานและลดความล้าลง 10</p></div><details class="labGuide"><summary>ค่ารักษา • โอที • วิทยุ • ภาพหลอน</summary>
+<p>ภาคินต้องหาเงินรักษาลูก 36,000 บาทภายใน 3 คืน ผ่านแต่ละคืนได้เงินรักษา 10,000 บาท และเครดิตร้านอีก 10,000 แยกกัน</p>
+<p>มีงานพิเศษคืนละ 2 ครั้ง รับอย่างน้อย 3 ครั้งใน 3 คืน กด 1 รับ +2,000 บาท ล้า +25 ไว้ใจ −15 หรือกด 2 พัก ล้า −20 ไว้ใจ +10 งานพิเศษแยกจากโควตางานปกติ</p>
+<p>กด Space ให้เพื่อนอาสารับแทนได้คืนละครั้ง คนเดิมได้พัก คนที่รับแทนต้องมีความไว้ใจอย่างน้อย 90 และรับภาระทั้งหมด ค่าสถานะต่อเนื่องข้ามคืน</p>
+<p>เมื่อเหนื่อยถึง 25 / 50 / 75 จะต้องกดค้างเพิ่ม 0.3 / 0.6 / 1 วินาที ตั้งแต่ 50 แถบสีเขียวจะแคบลง ภาพซ้อนมีขอบสีฟ้าและจะค่อย ๆ จางหาย ให้รอภาพนิ่งแล้วเช็กกฎอีกครั้ง</p>
+<p>ความไว้ใจ 90 ขึ้นไปรายงานละเอียด 70–89 ให้เบาะแสสั้น ๆ 40–69 ตอบเป็นบางครั้ง ต่ำกว่า 40 วิทยุจะเงียบ ยังตัดสินจากภาพได้เสมอ</p>
+<p>บันทึกหลังจบแต่ละคืน ถ้าเริ่มกะใหม่จะกลับไปใช้สถานะต้นคืน เล่นอิสระใช้แยกจากเนื้อเรื่อง</p></details>
+<div class="moreKeys"><span><kbd>P</kbd> พัก / ปรับเสียง</span><span><kbd>M</kbd> เปิด–ปิดเสียง</span><span><kbd>R</kbd> เริ่มใหม่</span><span><kbd>H</kbd> วิธีเล่น</span></div>
+ </div>
+ <div id="demo" hidden>
+  <div id="demoSteps"></div>
+  <div class="demoFeed"><canvas id="sampleScreen" width="320" height="180"></canvas><span>กล้อง 01　เคาน์เตอร์</span></div>
+  <b id="demoRule"></b>
+  <div id="demoTrack" hidden><div id="demoFill"></div><div id="demoWindow"></div><div id="demoNeedle"></div></div>
+  <p id="demoAdvice" role="status"></p>
+  <div class="demoActions"><button id="demoWork" class="hintWork"><kbd>1</kbd> ทำงานต่อ</button><button id="demoStop" class="hintStop"><kbd>2</kbd> สั่งหยุด</button><button id="demoSpace" class="hintSpace" hidden><kbd>SPACE</kbd><span></span></button></div>
+ </div>
+ <div class="guideFoot"><button id="leaveGuide">กลับหน้าก่อนเริ่ม</button><button id="tryGuide" class="primary">ซ้อมกดปุ่ม</button></div>
+</dialog>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rooms=['เคาน์เตอร์','ชั้นวางสินค้า','ตู้แช่หลังร้าน','ประตูหน้าร้าน'],team=['มิน','บาส','ฟ้า','บาส'];
+const catalog=[
+ ['ลูกค้าเสื้อขาวไม่มีศีรษะ','มีลูกค้าเสื้อขาว 2 คน','จอแคชเชียร์ขึ้นเลข 666'],
+ ['เห็นบาส 2 คนในทางเดิน','ป้ายทางเดินขึ้นเลข 13','มีเงาดำท้ายทางเดิน'],
+ ['มีหญิงผมยาวในตู้','เห็นดวงตายักษ์ในตู้','เห็นกากบาทแดง 2 อัน'],
+ ['มีรอยมือดำบนกระจก','เห็นดวงตาแดง 3 คู่','มีหน้าคนห้อยหัว']
+];
+const rules=catalog.map(a=>a[0]);
+let book=[0,0,0,0];
+const names=team.slice(0,3),worker=cam=>[0,1,2,1][cam];
+let free=false,run=null,lead=1,helper=-1,swapped=false,offered=0,ending='';
+const fresh=()=>({day:0,ot:0,f:[0,0,0],t:[100,100,100],lead:1});
+const cloneRun=r=>({...r,f:r.f.slice(),t:r.t.slice()});
+
+const tasks=['สแกนสินค้าให้ลูกค้า','เติมสินค้าบนชั้น','ตรวจสต็อกในตู้แช่','เปิดประตูรับของ'];
+const pad=n=>String(n).padStart(2,'0'),cams=[],ruleRows=[];
+for(let i=0;i<4;i++){
+ const el=document.createElement('div');el.className='feed';el.innerHTML='<canvas width="320" height="180"></canvas><div class="label">กล้อง '+pad(i+1)+'</div><div class="rec">REC</div><div class="location">'+rooms[i]+'</div><div class="id">'+(i===3?'EXT':team[i])+'</div>';
+ $('grid').append(el);cams.push(el);
+ const rule=document.createElement('div');rule.className='rule';rule.innerHTML='<div class="ruleName"><strong>กล้อง '+pad(i+1)+'</strong><b>'+rooms[i]+'</b></div><div class="condition"><em>หยุดเมื่อ</em> <span>'+rules[i]+'</span></div>';
+ $('rules').insertBefore(rule,$('wire'));ruleRows.push(rule);
+}
+// Low-resolution store interiors, drawn once per camera.
+let c,seed=42;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function path(col,...p){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fillStyle=col;c.fill()}
+function line(x,y,u,v,col,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function oval(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');c.save();c.globalCompositeOperation='lighter';rect(x-r,y-r,r*2,r*2,g);c.restore()}
+function grad(x,y,w,h,a,b){let g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,a);g.addColorStop(1,b);rect(x,y,w,h,g)}
+function print(s,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px monospace';c.fillText(s,x,y)}
+const ink='#091620',ice='#cffff1',lit='#8aeedc',wall='#37717b',dark='#112a38',rim='#799b99',red='#e06c40';
+function room(){
+ grad(0,0,320,120,'#0f2431','#346774');rect(0,29,320,71,wall);rect(0,34,320,3,lit);rect(0,38,320,2,red);rect(0,95,320,8,ink);
+ grad(0,103,320,80,'#558c92','#223b4d');
+ for(let i=-9;i<=9;i++)line(160+i*18,103,160+i*59,180,'#0b24369c');
+ for(let y of [106,113,123,137,157,179])line(0,y,320,y,'#112f43aa');
+ for(let i=0;i<120;i++)rect(rand()*320,104+rand()*76,rand()*22,1,'#96dedc13');
+ for(let i=-5;i<=5;i++)line(160+i*39,29,160+i*72,0,'#071d27',2);
+ rect(0,14,320,2,ink);
+ for(let x of [43,233]){path(ice,x,6,x+47,6,x+42,12,x+6,12);glow(x+24,8,47,'#76ead482')}
+}
+function stock(x,y,w,h,rows){
+ rect(x,y,w,h,ink);let rh=h/rows;
+ for(let j=0;j<rows;j++){
+ let end=y+(j+1)*rh-3;
+ for(let a=x+3;a<x+w-5;){
+ let bw=Math.floor(3+rand()*4),bh=Math.floor(rh*(.42+rand()*.31)),col=[red,'#599eb0','#a5c0ad','#e8b75f','#906052','#4cb4a5'][Math.floor(rand()*6)];
+ rect(a,end-bh,bw,bh,col);rect(a,end-bh,bw,1,'#efffe4aa');rect(a,end-bh+3,bw,2,'#eafde59c');rect(a,end-bh,1,bh,'#1118');a+=bw+1}
+ rect(x,end,w,2,rim);rect(x+5,end,6,2,'#e3d899')}
+}
+function rainStreet(){
+ grad(0,0,320,103,'#061124','#34536a');for(let x=0;x<320;x+=15){
+ let h=rand()*42+20;rect(x,95-h,18,h,'#0a1929');for(let i=0;i<6;i++)if(rand()>.44)rect(x+rand()*13,96-h+rand()*(h-6),3,2,rand()>.5?'#ffbe73':'#729aa2')}
+ grad(0,90,320,63,'#0a1b29','#29445c');
+ for(let x of [49,235,298]){rect(x,43,2,51,ink);rect(x-9,42,12,3,'#ffd48f');glow(x-4,45,22,'#ff8e3f8a');for(let y=95;y<149;y+=2)rect(x-9+rand()*10,y,rand()*15,1,'#ff995641')}
+ for(let i=0;i<150;i++)rect(rand()*320,90+rand()*59,rand()*17,1,'#77cee31f')
+}
+function store(i){
+ room();
+ if(i===0){
+ stock(0,42,122,56,4);rect(121,39,202,65,ink);rainStreetWindow(126,41,194,58);
+ for(let x of [130,186,243,306]){rect(x,40,5,62,dark);rect(x,40,1,62,rim)}
+ rect(0,21,123,19,'#102b35');print('24   /   MART',17,35,13,ice);rect(0,39,123,2,red);
+ for(let x of [140,258]){rect(x,52,29,32,'#c9d3ad');rect(x+2,54,25,12,'#bd593a');print('24',x+7,64,11,ice);for(let j=0;j<3;j++)rect(x+4,70+j*4,20-j*3,2,wall)}
+ stock(285,94,38,64,3);glow(77,53,99,'#46b4ad40')
+ }else if(i===1){
+ stock(104,43,112,55,4);rect(111,25,98,17,dark);print('AISLE   02',122,38,13,ice);
+ for(let flip of [0,1]){c.save();if(flip){c.translate(320,0);c.scale(-1,1)}
+ path(ink,0,0,105,40,105,108,0,176);for(let j=0;j<5;j++){
+ let ty=52+j*13,fy=30+j*34;
+ for(let k=0;k<13;k++){let x=k*8,b=fy+(ty-fy)*x/104,h=(10+rand()*16)*(1-x/170);
+ rect(x,b-h,7,h,[red,'#6592a4','#dcaf63','#318877','#b8d2bc'][Math.floor(rand()*5)]);rect(x+1,b-h+2,5,2,'#ecffff99');rect(x,b-h,1,h,'#081f27bb');rect(x,b-6,6,2,'#15263888')}
+ line(0,fy,105,ty,rim,3);line(0,fy+3,105,ty+2,ink,2);for(let x of [9,48,82])rect(x,fy+(ty-fy)*x/105-1,7,3,'#dcc586')}
+ rect(103,40,3,69,'#456673');c.restore()}
+ path(ice,136,0,184,0,172,15,148,15);glow(160,12,80,'#90f5dd55');glow(158,105,70,'#579d9347')
+ }else if(i===2){
+ rect(9,20,302,107,ink);rect(12,22,296,15,'#163f50');print('C O L D    S T O R A G E',74,34,12,lit);
+ for(let x of [15,88,161,234]){
+ stock(x+1,43,68,76,4);rect(x,40,69,81,'#55c9de56');rect(x,39,70,3,ice);rect(x,42,2,77,lit);rect(x+65,43,4,76,'#527685');rect(x+61,74,3,20,ink);rect(x+61,74,1,20,rim);
+ path('#afffff26',x+30,43,x+55,43,x+15,120,x+1,120,x+1,101);glow(x+23,48,60,'#67dafa3b');grad(x,127,65,46,'#68d4e737','#08294400')}
+ for(let n=0;n<2;n++){let x=n*37;rect(x,133,35,31,'#876441');rect(x+12,133,6,31,'#bb9464');rect(x+19,141,13,8,'#d4c7ad')}
+ }else{
+ rainStreet();rect(0,0,320,25,'#0a202b');rect(0,20,320,3,lit);rect(0,24,320,3,red);
+ for(let x of [0,63,157,253,314]){rect(x,27,6,130,ink);rect(x,27,1,130,rim)}
+ rect(0,128,320,4,ink);rect(0,132,320,3,rim);rect(0,135,320,15,dark);rect(64,135,189,15,'#365766');
+ for(let x of [66,163]){rect(x,28,90,99,'#5696b425');path('#89cede16',x+45,28,x+68,28,x+17,127,x,127,x,117);rect(x,120,91,6,'#26495b')}
+ rect(0,150,320,4,ink);rect(0,154,320,3,lit);path(ink,76,158,244,158,270,180,50,180);print('WELCOME',128,174,14,rim);
+ rect(14,48,37,26,ink);print('OPEN',16,65,14,'#ff9267');glow(32,59,31,'#f0441b55');
+ for(let y of [42,95]){rect(270,y,33,27,'#b9c2a7');rect(273,y+3,27,7,red);rect(274,y+15,16,3,wall)}
+ }
+}
+function rainStreetWindow(x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();rainStreet();c.restore()}
+const bg=cams.map((_,i)=>{let a=document.createElement('canvas');a.width=320;a.height=180;c=a.getContext('2d');store(i);return a});
+function human(x,y,s,kind,missing,t,turn=1){
+ c.save();c.translate(x,y);c.scale(s*turn,s);
+ const uniform=kind!=='visitor',style=uniform?saveData.wear[team.indexOf(kind)]:0, outfit=styles[style],
+ coat=uniform?(style?outfit.col:({'มิน':'#319686','บาส':'#288f91','ฟ้า':'#4789ac'}[kind])):'#d9e1cc',shadow=uniform?(style?outfit.shade:'#165469'):'#819999';
+ oval(0,0,22,5,'#05131bbd');rect(-10,-30,9,29,dark);rect(2,-30,8,29,ink);rect(-11,-5,12,5,ink);rect(1,-5,13,5,ink);
+ const tired=uniform&&run&&c.canvas===cams[team.indexOf(kind)].firstChild?run.f[team.indexOf(kind)]:0;
+ const slump=tired>=25?(tired>=75?5:3)*(.5+.5*Math.sin(t*2.2+x)):0;
+ c.translate(0,Math.round(Math.sin(t*3+x)+slump));
+ if(slump>1)c.rotate(-slump*.018);
+ rect(-13,-50,26,26,shadow);rect(-8,-50,19,24,coat);rect(-11,-49,5,24,'#ffffff1f');rect(-15,-47,6,17,coat);rect(10,-47,5,17,shadow);rect(-15,-30,5,6,'#c58665');rect(11,-30,4,5,'#c58665');
+ if(uniform){rect(-12,-48,25,5,style?outfit.trim:'#fe9c44');rect(-11,-43,20,2,'#ffdaa0');rect(3,-39,7,5,ice);rect(-3,-48,3,23,dark)}
+ if(!missing){
+ rect(-6,-57,12,10,'#ab7058');rect(-10,-71,20,19,ink);rect(-6,-67,16,14,'#d39470');rect(0,-67,10,13,'#ffc796');rect(-10,-71,21,7,ink);rect(-7,-74,16,5,'#14212b');rect(-11,-66,6,11,ink);rect(-7,-60,3,5,'#c98961');
+ rect(0,-61,2,3,ink);rect(7,-61,2,3,ink);rect(4,-55,3,1,'#5e3633');
+ if(uniform){rect(-11,-74,21,7,style?outfit.col:'#26747b');rect(-12,-68,26,3,style?outfit.trim:'#e98a43');rect(3,-73,5,4,ice);if(kind!=='บาส')rect(-15,-63,7,18,ink);if(kind==='ฟ้า'){rect(-17,-57,8,20,ink);rect(-17,-58,8,3,red)}}
+ else{rect(-12,-76,23,6,'#be773f');rect(-14,-71,29,4,'#e3b270')}
+ }
+ if(tired>=25){
+  const drop=Math.floor((t*10+x)%14);
+  rect(-15,-68+drop,2,4,'#a9edff');if(tired>=50)rect(-19,-63+drop,2,3,'#64bce2');
+  if(slump>2.1){rect(-14,-42,6,13,coat);rect(-13,-48,12,6,coat);rect(-2,-53,9,9,'#edb080')}
+ }
+ if(style===1){rect(-9,-51,20,5,outfit.trim);rect(5,-50,4,14,outfit.trim)}
+ if(style===2){path(coat,-11,-72,-12,-84,-2,-73);path(coat,2,-73,11,-84,10,-70);rect(-10,-80,2,5,outfit.trim);rect(7,-79,2,4,outfit.trim)}
+ if(style===3){rect(-13,-70,25,4,outfit.trim);path(outfit.trim,-10,-70,-13,-84,-5,-78,0,-87,5,-78,12,-84,10,-70);rect(-2,-76,4,4,'#db4535');rect(-10,-45,5,15,outfit.trim)}
+ c.restore()
+}
+// The shelf in front of the counter must never change as the feed refreshes.
+const frontShelf=(()=>{
+ const surface=document.createElement('canvas');surface.width=43;surface.height=39;
+ const ctx=c;c=surface.getContext('2d');stock(0,0,43,39,2);c=ctx;return surface
+})();
+function counter(){
+ path('#152731',0,120,129,120,185,170,185,180,0,180);path('#648589',0,109,128,109,180,145,0,145);rect(0,144,180,4,lit);rect(0,149,180,3,red);
+ rect(74,101,14,27,dark);rect(52,85,53,32,ink);rect(56,89,45,24,'#327795');for(let j=0;j<4;j++)rect(59,92+4*j,16+j*4,2,lit);glow(78,102,36,'#5ad9ff61');
+ rect(126,121,13,14,red);rect(126,119,13,4,'#d5be8e');rect(144,131,9,5,ink);rect(145,132,6,2,'#ff6644');
+ c.drawImage(frontShelf,0,123)
+}
+function phantom(t){
+ let y=Math.round(Math.sin(t*2)*2);c.save();c.translate(195,42+y);
+ path('#d9f3de',-21,76,-15,35,0,22,16,35,23,76);oval(0,20,16,20,'#09131c');rect(-15,20,31,25,'#050e17');
+ for(let i=-15;i<=15;i+=2)rect(i,29,2,15+Math.sin(i*3)*12,'#050e17');
+ oval(1,21,9,12,'#b2c5b1');rect(-8,17,18,4,ink);rect(-5,18,2,1,ice);rect(5,18,2,1,ice);oval(1,27,3,5,ink);rect(-7,10,6,14,ink);
+ for(let x of [-23,23]){rect(x-3,36,7,10,'#a4b8af');for(let j=0;j<4;j++)rect(x-3+j*2,27+j%2*3,1,10,'#bcd4d4')}
+ c.restore()
+}
+function palm(x,y,s,r){
+ c.save();c.translate(x,y);c.rotate(r);c.scale(s,Math.abs(s));oval(0,0,10,13,'#030913');
+ for(let j=0;j<4;j++)line(-8+j*5,-6,-12+j*7,-26-(j%3)*3,'#030913',4);
+ line(6,1,17,-13,'#030913',5);for(let i=0;i<3;i++)rect(-6+i*5,8,1,8+i*4,'#080e1ae3');c.restore()
+}
+function paint(i,t,sign,dead,surface=cams[i].firstChild){
+ c=surface.getContext('2d');c.drawImage(bg[i],0,0);
+ if(i===0){
+  onDuty(0,111,130,1,'มิน',t);
+  if(sign===1)human(263,137,1.18,'visitor',false,t,-1);
+  human(211,161,1.38,'visitor',sign===0,t,-1);if(surface===cams[0].firstChild&&mode!=='intro')paintPatrol(0,t);counter();
+  if(sign===2||sign===3){
+   rect(47,82,60,37,ink);rect(50,85,54,30,'#621c28');print(sign===2?'666':'669',52,109,26,'#ffbf9d');glow(76,100,34,'#ff532530')
+  }
+ }
+ if(i===1){
+  if(sign===0)human(183,127,.91,'บาส',false,t,-1);
+  if(sign===1||sign===3){rect(111,25,98,21,'#52242c');print(sign===1?'AISLE 13':'AISLE 31',116,41,18,'#ffd8a6')}
+  if(sign===2){let x=182+Math.sin(t*3)*2;oval(x,66,10,12,'#010910');path('#02080d',x-8,74,x+10,74,x+17,116,x-14,116);rect(x-4,65,3,2,'#fff8df');rect(x+3,65,3,2,'#fff8df');oval(x,116,28,5,'#02091366')}
+  onDuty(1,131,163,1.1,'บาส',t)
+ }
+ if(i===2){
+  if(sign===0)phantom(t);
+  if(sign===1){let x=196+Math.sin(t*2)*6;oval(196,80,30,21,ink);oval(196,80,28,15,'#e4e9cc');oval(x,80,13,15,'#9e3928');oval(x,80,6,14,ink);rect(x-4,71,5,4,ice)}
+  if(sign===2||sign===3)for(let x of sign===2?[194,268]:[194]){
+   for(let d of [1,-1]){line(x-17,80-21*d,x+17,80+21*d,'#491f30',10);line(x-17,80-21*d,x+17,80+21*d,'#ff5643',6)}
+  }
+  onDuty(2,100,166,1.18,'ฟ้า',t);glow(169,50,80,'#67dedf1c')
+ }
+ if(i===3){
+  for(let j=0;j<99;j++){let y=(j*47+t*105)%99+29,x=(j*73-Math.floor(t*14)%320+320)%320;line(x,y,x-1,y+6,'#a9e4ff66')}
+  if(sign===0){palm(111,83,1.24,-.28);palm(206,88,-1.05,.35)}
+  if(sign===1||sign===3)for(let [x,y] of [[112,56],[209,76],[117,104]].slice(0,sign===1?3:2)){
+   oval(x,y,26,10,'#050b17dc');for(let k of [-11,11]){glow(x+k,y,14,'#ff3011a1');oval(x+k,y,6,3,'#ff4437');rect(x+k-1,y-2,2,5,'#ffdf9f')}
+  }
+  if(sign===2){c.save();c.translate(205,29+Math.sin(t*2)*2);rect(-9,-3,18,19,'#a8948f');oval(0,40,28,34,'#050a14');oval(0,34,21,26,'#b9caca');oval(0,21,8,4,ink);for(let k of [-11,11]){oval(k,40,6,7,ink);rect(k,39,2,3,ice);for(let j=0;j<7;j++)rect(k*2+j,38,2,46-Math.cos(j*7)*12,ink)}c.restore()}
+ }
+ if(i!==0&&surface===cams[i].firstChild&&mode!=='intro')paintPatrol(i,t);
+ let g=c.createRadialGradient(160,86,41,160,88,190);g.addColorStop(0,'#00122000');g.addColorStop(1,'#000a18a8');rect(0,0,320,180,g);
+ if(i===0){c.save();c.beginPath();c.rect(0,0,320,180);c.rect(0,123,43,39);c.clip('evenodd')}
+ for(let j=0;j<210;j++)rect(rand()*320,rand()*180,1+rand()*3,1,'#dcffef19');
+ rect(0,(t*18+i*41)%180,320,2,'#a1e6e610');
+ if(i===0)c.restore();
+ if(dead){rect(0,0,320,180,'#570600a3');for(let j=0;j<100;j++)rect(rand()*260,rand()*180,rand()*95,1,'#ffccbb33');print('SIGNAL LOST',86,96,22,'#ffc2a6')}
+}
+// Input, timing and outcomes
+let audio,enabled=true,mode='intro',previous,deck=[],idx=0,jobs=0,dead=false,remaining=0,limit=6,last=0,sceneTime=0,drawAt=0,tick=0,minutes=0;
+// Original local score and Foley. Separate volume controls feed one safety compressor.
+// Each shift has a fresh pair of input buses, so restart cannot stack old loops.
+let mix=null,scene=null,power=null,beatAt=0,beatNo=0,beatMode='',soundReady=false;
+const volumeKey='nightshift.audio.v3';
+try{
+ const v=JSON.parse(localStorage.getItem(volumeKey));
+ if(Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=100)){
+  $('musicLevel').value=v[0];$('effectLevel').value=v[1]
+ }
+}catch{}
+function setSoft(param,v,t=.018){
+ param.cancelScheduledValues(audio.currentTime);param.setTargetAtTime(v,audio.currentTime,t)
+}
+function syncMix(){
+ const m=Number($('musicLevel').value),s=Number($('effectLevel').value);
+ $('musicOut').textContent=m+'%';$('effectOut').textContent=s+'%';
+ if(mix){
+  setSoft(mix.music.gain,m/100);setSoft(mix.fx.gain,s/100);setSoft(mix.out.gain,enabled?.92:0,.006)
+ }
+ const muted=!enabled||!(m+s);
+ $('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14');
+ $('sound').setAttribute('aria-pressed',String(!muted));
+ $('muteBtn').textContent=muted?'เปิดเสียง':'ปิดเสียง';
+ const pending=enabled&&soundReady&&audio?.state!=='running';
+ $('sound').classList.toggle('pending',pending);
+ $('sound').title=pending?'แตะเพื่อเริ่มเสียง':'เปิด / ปิดเสียง (M) • ปรับระดับในเมนูพักเกม'
+}
+function makeOutput(){
+ const a=audio,compress=a.createDynamicsCompressor(),out=a.createGain(),music=a.createGain(),fx=a.createGain(),meter=a.createAnalyser();
+ compress.threshold.value=-14;compress.knee.value=8;compress.ratio.value=6;
+ compress.attack.value=.004;compress.release.value=.18;
+ music.connect(compress);fx.connect(compress);compress.connect(out);out.connect(meter);meter.connect(a.destination);
+ meter.fftSize=2048;out.gain.value=enabled?.92:0;
+ const noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),data=noise.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ mix={music,fx,out,meter,noise};syncMix()
+}
+function enableAudio(){
+ soundReady=true;
+ if(!enabled)return;
+ try{
+  if(!audio||audio.state==='closed'){
+   audio=new (window.AudioContext||window.webkitAudioContext)();makeOutput();audio.onstatechange=syncMix
+  }
+  if(audio.state!=='running')audio.resume().then(syncMix,syncMix)
+ }catch{syncMix()}
+}
+function safeDisconnect(n){try{n.disconnect()}catch{}}
+function openScene(){
+ if(!mix||!audio)return null;
+ if(scene)return scene;
+ const m=audio.createGain(),f=audio.createGain(),send=audio.createGain(),delay=audio.createDelay(),darken=audio.createBiquadFilter(),repeats=audio.createGain();
+ m.connect(mix.music);f.connect(mix.fx);send.gain.value=.20;delay.delayTime.value=.247;
+ darken.type='lowpass';darken.frequency.value=1950;repeats.gain.value=.28;
+ m.connect(send);send.connect(delay);delay.connect(darken);darken.connect(repeats);repeats.connect(delay);darken.connect(mix.music);
+ scene={m,f,send,delay,darken,repeats,voices:new Set(),running:false};return scene
+}
+function silence(){
+ power=null;beatMode='';beatNo=0;beatAt=0;
+ const old=scene;scene=null;if(!old||!audio)return;
+ const end=audio.currentTime+.035;
+ for(const n of [old.m,old.f,old.send,old.repeats])setSoft(n.gain,0,.006);
+ for(const v of old.voices){try{v.stop(end)}catch{}}
+ setTimeout(()=>{for(const n of [old.m,old.f,old.send,old.delay,old.darken,old.repeats])safeDisconnect(n)},65)
+}
+function playNode(src,bus,time,length,level,attack,pan=0,tail=.75,filter=null){
+ const owner=scene;
+ if(!owner||!bus)return;
+ const env=audio.createGain();env.gain.value=0;
+ if(filter){src.connect(filter);filter.connect(env)}else src.connect(env);
+ if(pan&&audio.createStereoPanner){const st=audio.createStereoPanner();st.pan.value=pan;env.connect(st);st.connect(bus)}
+ else env.connect(bus);
+ const t=audio.currentTime+time;
+ env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(level,t+attack);
+ if(length){
+  if(1-tail>attack/length)env.gain.setValueAtTime(level,t+length*(1-tail));
+  env.gain.exponentialRampToValueAtTime(.00008,t+length)
+ }
+ owner.voices.add(src);src.onended=()=>{owner.voices.delete(src);safeDisconnect(src);safeDisconnect(env)};
+ src.start(t);if(length)src.stop(t+length+.025);
+ return env
+}
+function note(bus,hz,to,duration,volume,delay=0,shape='sine',attack=.009,pan=0,tail=.85){
+ if(!scene||!bus)return;
+ const o=audio.createOscillator(),start=audio.currentTime+delay;o.type=shape;
+ o.frequency.setValueAtTime(hz,start);
+ if(hz!==to&&duration)o.frequency.exponentialRampToValueAtTime(to,start+duration);
+ const env=playNode(o,bus,delay,duration,volume,attack,pan,tail);
+ return {o,env}
+}
+function air(bus,freq,to,q,duration,volume,delay=0,attack=.018,pan=0,tail=.7){
+ if(!scene||!bus)return;
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),t=audio.currentTime+delay;
+ src.buffer=mix.noise;src.loop=true;f.type='bandpass';f.Q.value=q;
+ f.frequency.setValueAtTime(freq,t);if(duration)f.frequency.exponentialRampToValueAtTime(to,t+duration);
+ return playNode(src,bus,delay,duration,volume,attack,pan,tail,f)
+}
+function drift(param,freq,amount){
+ const slow=audio.createOscillator(),amp=audio.createGain(),owner=scene;
+ slow.frequency.value=freq;amp.gain.value=amount;slow.connect(amp);amp.connect(param);
+ owner.voices.add(slow);slow.onended=()=>{owner.voices.delete(slow);safeDisconnect(amp)};slow.start()
+}
+function startSoundscape(){
+ if(!enabled||!openScene()||scene.running)return;
+ scene.running=true;const m=scene.m;
+ // Close fluorescent hum, detuned bowed notes, far-off rain and a compressor motor.
+ for(const [hz,vol,detune,pan] of [[73.42,.083,.47,0],[110,.069,.4,-.27],[146.83,.052,.67,.25],[147.58,.032,.82,-.49],[220.14,.029,1.1,.38],[311.2,.014,.85,.1]]){
+  const v=note(m,hz,hz,0,vol,0,hz<140?'triangle':'sine',.48,pan);
+  drift(v.o.frequency,.081+hz*.00023,detune);drift(v.env.gain,.066+hz*.00046,vol*.31)
+ }
+ air(m,1240,1240,1.1,0,.057,0,.7,-.5);air(m,2400,2400,.75,0,.026,0,.5,.63);
+ const low=air(m,360,360,1.8,0,.115,0,.5,.15);drift(low.gain,.155,.04);
+ beatAt=audio.currentTime;beatMode='';beatNo=0
+}
+function pulse(bus,delay,level){
+ note(bus,139,53,.24,level,delay,'sine',.011);
+ note(bus,235,102,.14,level*.47,delay,'triangle',.01);
+ air(bus,455,115,1.3,.13,level*.82,delay,.007)
+}
+function bell(bus,hz,amp,wait=0,pan=0){
+ for(let [n,k,sec] of [[1,1,1.32],[2.01,.29,.8],[3.98,.11,.42]]){
+  note(bus,hz*n,hz*n*.988,sec,amp*k,wait,'sine',.009,pan,.98)
+ }
+}
+// Use the audio clock. A single short look-ahead prevents drift at low frame rates.
+function scoreStep(){
+ if(!enabled||!scene?.running||audio.state!=='running'||!['play','feedback','qte'].includes(mode))return;
+ const danger=mode==='qte',endSoon=mode==='play'&&remaining<=2.1;
+ const type=danger?challenge.type:endSoon?'late':'watch';
+ const now=audio.currentTime;
+ if(type!==beatMode){beatMode=type;beatAt=now}
+ if(beatAt>now+.05)return;
+ const offset=Math.max(beatAt-now,0),m=scene.m;
+ const step=danger?(remaining<1.55?.168:.22):endSoon?.31:Math.max(.40,.54-.031*level-.006*idx);
+ const j=beatNo++;
+ if(danger){
+  const n=[146.83,146.83,220,155.56,146.83,293.66,233.08,220][j%8];
+  note(m,n,n*.98,.19,.104,offset,'triangle',.012,j%2?.25:-.25);
+  note(m,n*2,n*2,.115,.046,offset,'sine',.007);
+  if(j%2===0)pulse(m,offset,.172);else air(m,3870,1120,1.5,.095,.13,offset,.004);
+ }else{
+  if(j%2===0||endSoon){
+   pulse(m,offset,endSoon?.165:.104);pulse(m,offset+.155,endSoon?.094:.064)
+  }
+  if(j%4===1||endSoon){
+   const pitch=[293.66,311.13,220,246.94,293.66,233.08,155.56,220][Math.floor(j/4)%8];
+   note(m,pitch,pitch*.96,endSoon?.3:1.62,endSoon?.053:.044,offset,'triangle',endSoon?.015:.31,j%3?.44:-.4)
+  }
+  if(j%8===3&&!endSoon)bell(m,[587.33,622.25,440,466.16][Math.floor(j/8)%4],.045,offset,j%16>7?.47:-.47)
+ }
+ beatAt=now+offset+step
+}
+function eventCue(e){
+ if(!enabled||!scene)return;
+ const f=scene.f,pan=[-.43,.43,-.43,.43][e.cam];
+ air(f,3200,750,1,.13,.16,0,.004,pan);note(f,675,490,.115,.096,.025,'triangle',.006,pan);
+ // Both a hazard and a decoy can sound strange. The current rule decides what to do.
+ if(e.sign<0)return;
+ note(f,122,46,.84,.18,.04,'triangle',.03);
+ air(f,280,1730,3,.95,.29,0,.38,pan,.49);
+ if(e.cam===0){
+  for(let i of [0,1])note(f,980-i*81,400-i*75,.68,.085,.08+.14*i,'sine',.012,pan);
+  air(f,4870,1320,1,.24,.1,.12,.005)
+ }else if(e.cam===1){
+  for(let i of [0,1,2]){
+   note(f,510-i*67,182,.36,.109,.1+i*.15,'triangle',.004,pan-i*.34);
+   air(f,1420,340,1,.25,.3,.1+i*.15,.005,pan-i*.34)
+  }
+ }else if(e.cam===2){
+  air(f,3500,670,1.9,1.1,.275,.055,.12,pan);
+  for(const hz of [385,401,779])note(f,hz,hz*1.47,1.17,.066,0,'sine',.33,pan,.58)
+ }else{
+  for(let i of [0,.22,.54]){
+   note(f,196,89,.29,.215,i+.055,'sine',.006,pan);
+   note(f,460,238,.18,.136,i+.055,'triangle',.005,pan);
+   air(f,1200,250,1.15,.17,.44,i+.055,.004,pan)
+  }
+ }
+}
+function countCue(tick){
+ if(!enabled||!scene)return;
+ const f=scene.f;note(f,tick===1?1060:852,694,.16,.15,0,'sine',.006);
+ air(f,3860,1340,1,.096,.11,0,.005)
+}
+function panicCue(hold){
+ if(!enabled||!scene)return;
+ const f=scene.f;
+ pulse(f,0,.28);air(f,2100,200,.61,.5,.31,0,.008);
+ if(hold){
+  note(f,332,44,.77,.15,0,'triangle',.025);note(f,497,65,.81,.1,.02,'sine',.012);
+  for(const t of [.15,.31,.37])air(f,4020,690,.67,.09,.31,t,.004)
+ }else{
+  for(let i=0;i<3;i++)air(f,4600,610,1.2,.22,.305,i*.12,.005,i%2?.6:-.6);
+  note(f,566,1190,.56,.078,.09,'triangle',.078)
+ }
+ beatMode=''
+}
+function zoneCue(){
+ if(enabled&&scene)note(scene.f,696,1070,.13,.162,0,'sine',.006)
+}
+function powerSound(seconds){
+ if(!enabled||!scene)return;
+ stopPower();
+ const bus=audio.createGain();bus.connect(scene.f);power=bus;
+ note(bus,115,476,seconds+.07,.143,0,'triangle',.042,0,.09);
+ note(bus,230,952,seconds+.07,.068,0,'sine',.043,0,.09);
+ air(bus,220,1540,2,seconds+.06,.156,0,.06,0,.12)
+}
+function stopPower(){
+ if(!power)return;
+ const old=power;power=null;setSoft(old.gain,0,.007);setTimeout(()=>safeDisconnect(old),65)
+}
+function outcomeCue(ok,special,ghost){
+ if(!enabled||!scene)return;
+ const f=scene.f;
+ if(!ok){note(f,318,144,.39,.145,0,'triangle');note(f,210,111,.33,.102,.13);return}
+ if(special){
+  for(const [j,h] of [330,494,660].entries())note(f,h,h*1.012,.48,.14,j*.085,'triangle');
+  air(f,2000,285,.8,.3,.173,0,.01)
+ }else if(ghost){note(f,420,117,.37,.14,0,'triangle');note(f,331,312,.23,.1,.1)}
+ else{note(f,587,587,.2,.117);note(f,880,880,.23,.105,.083)}
+}
+function endingCue(kind){
+ if(!enabled||!openScene())return;
+ const f=scene.f;
+ if(kind==='win'){[293.66,369.99,440,587.33].forEach((hz,i)=>bell(f,hz,.138,i*.135));return}
+ if(kind==='death'){
+  air(f,2400,99,.9,1.1,.47,0,.014);pulse(f,0,.26);
+  for(let hz of [136,144,277,444])note(f,hz,hz*.26,1.45,.124,0,'triangle',.028)
+ }else{note(f,295,147,.78,.18,0,'triangle');note(f,220,110,.81,.145,.23)}
+}
+function unmute(){
+ enabled=true;
+ if(+$('musicLevel').value+ +$('effectLevel').value===0){$('musicLevel').value=72;$('effectLevel').value=85}
+ enableAudio();syncMix();
+ if(['play','feedback','qte'].includes(mode)){startSoundscape();if(mode==='qte'&&challenge.pressed!==null)powerSound(Math.max(.1,challenge.need-challenge.held))}
+}
+function toggle(){
+ if(!enabled||(soundReady&&!mix)||(soundReady&&audio?.state!=='running')||(+$('musicLevel').value===0&&+$('effectLevel').value===0)){
+  unmute();if(openScene())bell(scene.f,587,.115)
+ }else{enabled=false;syncMix();silence()}
+}
+$('sound').onclick=toggle;$('muteBtn').onclick=toggle;
+for(const slider of [$('musicLevel'),$('effectLevel')])slider.oninput=()=>{
+ enabled=true;enableAudio();syncMix();try{localStorage.setItem(volumeKey,JSON.stringify([+$('musicLevel').value,+$('effectLevel').value]))}catch{}
+};
+$('sample').onclick=()=>{
+ silence();unmute();if(!openScene())return;
+ note(scene.m,146.83,146.83,1.9,.118,0,'triangle',.16,0,.48);
+ pulse(scene.m,.1,.164);pulse(scene.m,.29,.103);bell(scene.m,440,.072,.23);
+ eventCue({cam:3,sign:0})
+};
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+// Local-only progress. The Workshop iframe blocks browser storage, so a short
+// code can carry the same progress between sessions without external files.
+const upgrades=[
+ {name:'วิทยุสื่อสาร',price:6000,desc:'เพิ่มเวลาตัดสินใจทุกเหตุการณ์ 0.6 วินาที',icon:'radio'},
+ {name:'ไฟสำรอง',price:8000,desc:'ลดเวลากดค้างเพื่อจ่ายไฟ 0.4 วินาที',icon:'power'},
+ {name:'จูนเสาอากาศ',price:12000,desc:'ขยายแถบจับจังหวะอีก 10% ของราง',icon:'signal'}
+];
+const styles=[
+ {name:'ชุดประจำร้าน',price:0,col:'#27888b'},
+ {name:'ผ้าพันคออรุณ',price:3000,col:'#c34437',trim:'#ffcd81',shade:'#79343a'},
+ {name:'หมวกแมวราตรี',price:5000,col:'#9355cc',trim:'#ffbde8',shade:'#522f82'},
+ {name:'ราชาเที่ยงคืน',price:8000,col:'#344277',trim:'#ffd35c',shade:'#1b244e'}
+];
+const format=n=>'฿'+n.toLocaleString('en-US'),keyName='nightshift.lab3.story1';
+let saveData={run:fresh(),wins:[0,0,0],tools:[0,0,0],owned:[1,0,0,0],wear:[0,0,0],last:[-1,-1,-1,-1]};
+let saved=false,tab=0,person=0;
+const total=d=>d.wins.reduce((a,b)=>a+b,0);
+const balance=(d=saveData)=>10000*total(d)-upgrades.reduce((n,it,i)=>n+d.tools[i]*it.price,0)-styles.reduce((n,it,i)=>n+d.owned[i]*it.price,0);
+const unlocked=()=>saveData.wins[1]?2:saveData.wins[0]?1:0;
+function codeFor(d=saveData){
+ const a=d.run;return ['NSL3',...d.wins,d.tools.join(''),d.owned.join(''),d.wear.join(''),d.last.map(v=>v+1).join(''),a.day,a.ot,...a.f,...a.t,a.lead].join('-')
+}
+function parseSave(input){
+ const parts=input.toUpperCase().trim().split('-');
+ let r=fresh();
+ if(parts[0]==='NSL2'||parts[0]==='NSL3'){
+  if(parts.length!==17||!parts.slice(8).every(s=>/^\d{1,3}$/.test(s)))return null;
+  const a=parts.splice(8).map(Number);parts[0]='NS2';
+  r={day:a[0],ot:a[1],f:a.slice(2,5),t:a.slice(5,8),lead:a[8]};
+  if(r.day>3||r.ot>r.day*2||r.lead>2||[...r.f,...r.t].some(v=>v>100))return null;
+ }
+ if(parts.length!==8||parts[0]!=='NS2'||parts.slice(1,4).some(n=>!/^\d{1,8}$/.test(n))||!(/^[01]{3}$/.test(parts[4])&&/^1[01]{3}$/.test(parts[5])&&/^[0-3]{3}$/.test(parts[6])&&/^[0-3]{4}$/.test(parts[7])))return null;
+ const digits=i=>Array.from(parts[i],Number),d={run:r,wins:parts.slice(1,4).map(Number),tools:digits(4),owned:digits(5),wear:digits(6),last:digits(7).map(v=>v-1)};
+ if(d.wins.slice(0,r.day).some(n=>n===0)||balance(d)<0||d.wear.some(v=>!d.owned[v])||d.wins[2]&&!d.wins[1]||d.wins[1]&&!d.wins[0])return null;
+ return d
+}
+try{saveData=parseSave(localStorage.getItem(keyName)||'')||saveData}catch{}
+function save(){
+ $('wallet').textContent=$('bank').textContent=format(balance());
+ try{localStorage.setItem(keyName,codeFor());saved=true}catch{saved=false}
+}
+const gearIcon=[
+ '<rect x="5" y="8" width="14" height="13" rx="2"/><path d="M7 8V2m4 4h4M9 12h6m-6 4h2m4 0v1"/>',
+ '<path d="M13 2L4 14h7l-1 8 10-13h-8z"/>',
+ '<path d="M12 12v9M5 5q-7 7 0 14M19 5q7 7 0 14M8 8q-4 4 0 8m8-8q4 4 0 8"/><circle cx="12" cy="12" r="1.5"/>'
+];
+function openShop(which=0){
+ if(!['intro','end'].includes(mode))return;
+ tab=which;$('market').hidden=false;$('app').inert=true;$('cover').inert=true;$('close').focus();showShop()
+}
+function leaveShop(){
+ $('market').hidden=true;$('cover').inert=false;$('app').inert=mode!=='intro';drawAt=0;
+ if(mode==='intro'){$('shop').focus({preventScroll:true});introText()}
+ else{$('again').focus({preventScroll:true});if(mode==='end')$('stats').textContent=summary()}
+}
+function showShop(message=''){
+ const view=$('items');view.replaceChildren();
+ $('notice').textContent=message||((saved?'บันทึกอัตโนมัติในเบราว์เซอร์นี้':'โหมดชั่วคราว • เก็บรหัสในแท็บบันทึกเกมก่อนปิด')+' • เครดิตร้านแยกจากค่ารักษาลูก');
+ [...$('tabs').children].forEach((b,i)=>{b.classList.toggle('selected',tab===i);b.onclick=()=>{tab=i;showShop()}});
+ if(tab===2){
+  view.innerHTML='<div class="transfer"><b>รหัสความคืบหน้า</b><p>เก็บรหัสล่าสุดทุกครั้งที่เล่นจบหรือซื้อของ รหัสเก็บถึงคืนที่ผ่านแล้ว เงินร้าน ชุด และสถานะทีม • ใช้รหัส NSL2 จาก Lab 2 เพื่อเล่นต่อ หรือ NS2 เพื่อนำเข้าของและเงินร้านจาก Lab 1</p><input id="exported" readonly aria-label="รหัสปัจจุบัน"><button id="copyCode">คัดลอกรหัส</button><hr><b>เล่นต่อจากรหัส</b><input id="imported" aria-label="รหัสที่เก็บไว้" maxlength="120" placeholder="วางรหัส NSL3, NSL2 หรือ NS2"><button id="loadCode">ตรวจรหัส</button><div id="confirmBox"></div></div>';
+  $('exported').value=codeFor();
+  $('copyCode').onclick=async()=>{const x=$('exported');x.focus();x.select();let ok=false;try{ok=document.execCommand('copy')}catch{}if(!ok)try{await navigator.clipboard.writeText(x.value);ok=true}catch{}$('notice').textContent=ok?'คัดลอกแล้ว เก็บรหัสนี้ไว้เล่นครั้งหน้า':'เลือกรหัสแล้ว กด Ctrl+C หรือแตะค้างเพื่อคัดลอก'};
+  $('imported').oninput=()=>$('confirmBox').replaceChildren();
+  $('loadCode').onclick=()=>{
+   const d=parseSave($('imported').value);$('confirmBox').replaceChildren();
+   if(!d){$('notice').textContent='รหัสไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';return}
+   const b=document.createElement('button');b.textContent='ยืนยันแทนที่ข้อมูลเดิม • ชนะ '+total(d)+' กะ • '+format(balance(d));
+   b.onclick=()=>{saveData=d;save();leaveShop();lobby()};$('confirmBox').append(b)
+  };
+  return
+ }
+ if(tab===1){
+  const who=document.createElement('div');who.className='people';view.append(who);
+  team.slice(0,3).forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.classList.toggle('selected',person===i);b.onclick=()=>{person=i;showShop()};who.append(b)});
+  const desc=document.createElement('p');desc.textContent='ซื้อครั้งเดียวใช้ได้ทั้งทีม • เลือกชุดแยกแต่ละคน • ไม่มีผลต่อความยาก';view.append(desc)
+ }
+ const list=tab?styles:upgrades;
+ list.forEach((item,i)=>{
+  const owned=tab?saveData.owned[i]:saveData.tools[i],selected=tab&&saveData.wear[person]===i;
+  const row=document.createElement('div');row.className='item';
+  const icon=document.createElement('div');icon.className='icon';
+  if(!tab)icon.innerHTML='<svg viewBox="0 0 24 24">'+gearIcon[i]+'</svg>';
+  else{
+   let a=document.createElement('canvas');a.width=54;a.height=72;icon.append(a);
+   const old=c,wear=saveData.wear[person];c=a.getContext('2d');saveData.wear[person]=i;
+   human(26,69,.76,team[person],false,0);saveData.wear[person]=wear;c=old
+  }
+  const info=document.createElement('div');info.innerHTML='<b>'+item.name+'</b><span>'+(tab?(selected?'กำลังใส่ • '+team[person]:owned?'มีในตู้แล้ว':'ปลดล็อกทั้งทีม'):item.desc)+'</span>';
+  const buy=document.createElement('button');buy.textContent=owned?(tab?(selected?'ใส่อยู่':'สวมใส่'):'ติดตั้งแล้ว'):'ซื้อ '+format(item.price);
+  buy.disabled=!!(owned&&(!tab||selected)||!owned&&balance()<item.price);if(!buy.disabled)buy.className='primary';
+  buy.onclick=()=>{
+   if(!owned&&balance()<item.price)return;
+   if(tab){saveData.owned[i]=1;saveData.wear[person]=i}else saveData.tools[i]=1;
+   save();drawAt=0;showShop((owned?'สวมใส่แล้ว':tab?'ซื้อและสวมใส่แล้ว':'ติดตั้งแล้ว')+' • '+item.name+' • เหลือ '+format(balance()))
+  };
+  row.append(icon,info,buy);view.append(row)
+ })
+}
+$('shop').onclick=()=>openShop();$('close').onclick=leaveShop;$('browse').onclick=()=>openShop();
+const nights=[
+ {name:'ฝึกงาน',normal:6,ghost:4,seconds:[6,5,4],q:2,hold:1.1,width:.30,sweep:1.70},
+ {name:'ภาพลวง',normal:7,ghost:5,seconds:[5,4,3.5],q:3,hold:1.4,width:.24,sweep:1.45},
+ {name:'กะมรณะ',normal:8,ghost:6,seconds:[4,3.4,2.8],q:4,hold:1.7,width:.19,sweep:1.24}
+];
+let level=0,cfg=nights[0],won=false,challenge=null;
+const count=()=>cfg.normal+cfg.ghost,goal=()=>cfg.normal-1;
+function rollRules(){
+ book=saveData.last.map(v=>shuffle([0,1,2].filter(x=>x!==v))[0]);
+ book.forEach((v,i)=>{rules[i]=catalog[i][v];ruleRows[i].querySelector('span').textContent=rules[i]})
+}
+function makeDeck(){
+ const all=[0,1,2,3],pick=n=>shuffle([...all,...shuffle([...all]).slice(0,n-4)]);
+ const ghosts=pick(cfg.ghost),safe=pick(cfg.normal);
+ const qtes=shuffle(['hold','tap',...(level===1?[Math.random()<.5?'tap':'hold']:level===2?['hold','tap']:[])]);
+ const real=ghosts.map((cam,j)=>({cam,ghost:true,sign:book[cam],q:qtes[j]||null}));
+ const ordinary=safe.map((cam,j)=>{
+  let sign=-1;
+  if(level>0&&j<level*2+1){
+   if((cam===0&&book[cam]===2)||(cam===1&&book[cam]===1)||(cam===2&&book[cam]===2)||(cam===3&&book[cam]===1))sign=3;
+   else sign=shuffle([0,1,2].filter(v=>v!==book[cam]))[0]
+  }
+  return {cam,ghost:false,sign,q:null}
+ });
+ let a=[...real,...ordinary];for(let k=0;k<200;k++){shuffle(a);if(!a.some((v,j)=>j&&v.cam===a[j-1].cam))break}
+ return a
+}
+// Only completed nights enter the persistent story checkpoint. R rolls back the active shift.
+const cap=x=>Math.max(0,Math.min(100,x));
+const treatment=()=>run.day*10000+run.ot*2000;
+const burden=f=>({add:f>=75?1:f>=50?.6:f>=25?.3:0,cut:f>=75?.07:f>=50?.04:0});
+function reportTier(t){return t>=90?3:t>=70?2:t>=40?1:0}
+function reportLabel(t){return ['เงียบ','ตอบบางครั้ง','บอกคร่าว ๆ','บอกละเอียด'][reportTier(t)]}
+function updateStory(){
+ if(!run)return;
+ $('medical').textContent=format(treatment());
+ $('careName').textContent=free?'เงินจำลอง':'ค่ารักษาลูก';
+ $('ledger').hidden=mode!=='intro';
+ $('sender').textContent=free?'เล่นอิสระ':'ภาคิน • หัวหน้ากะ';
+ const outstanding=Math.max(0,3-run.ot),possible=(3-run.day)*2;
+ $('ledgerMsg').textContent=free?'ซ้อมกะเดียว • ไม่กระทบเงินรักษาหรือทีมในเนื้อเรื่อง':'โรงพยาบาลขอค่ารักษาลูก ฿36,000 ก่อนจบคืนที่ 3 • ค่ากะคืนละ ฿10,000';
+ $('due').textContent=free?'ทีมเริ่มใหม่ทุกกะ':outstanding?'ต้องรับโอทีอีก '+outstanding+' ครั้ง':'ผ่านกะที่เหลือก็ครบยอด';
+ if(!free&&outstanding>possible)$('due').textContent='โอทีไม่พอแล้ว • พาทีมกลับให้ครบ';
+ if(mode==='intro'){
+  $('night').textContent=(free?'อิสระ ':'')+'คืนที่ '+(level+1)+'/3 • '+cfg.name;
+  $('go').innerHTML=(free?'เริ่มซ้อมกะ':saveData.run.day===3?'เริ่มเรื่องใหม่':'เริ่มกะ')+' <kbd>ENTER</kbd> <span>➜</span>';renderLobby()
+ }
+ for(let i=0;i<4;i++){
+  const tag=cams[i].querySelector('.id');
+  if(i===3){tag.textContent=deck[idx]?.cam===3?'บาส • รับของ':'ทางเข้า';continue}
+  tag.innerHTML=names[i]+' <span class="attr">· <em class="tired">ล้า '+run.f[i]+'</em> · <em class="trust">ไว้ใจ '+run.t[i]+'</em></span>';
+ }
+}
+function radio(p,text,system=false){
+ $('airName').textContent='วิทยุ • '+names[p];
+ $('airInfo').textContent='ล้า '+run.f[p]+'  /  ไว้ใจ '+run.t[p];
+ $('airText').textContent=text;
+ $('wire').classList.toggle('quiet',!system&&text.includes('ไม่มีเสียง'));
+}
+const observations=[
+ ['เสื้อขาวคนนั้น… ไม่มีหัวค่ะ','มีลูกค้าเสื้อขาวสองคนค่ะ','เครื่องขึ้น 666 ค่ะพี่','เลขสุดท้ายเป็น 9 ค่ะ','ลูกค้าคนเดียว เครื่องปกติค่ะ'],
+ ['พี่ครับ มีคนแต่งเหมือนผมอีกคน','ป้ายชั้นของผมเป็นเลข 13','มีเงาอยู่สุดทางเดินครับ','ป้ายเป็นเลข 31 ครับพี่','มีผมคนเดียว ป้าย 02 ครับ'],
+ ['มีผู้หญิงในตู้ค่ะพี่','มีตาอยู่ในตู้แช่ค่ะ','กากบาทแดงสองอันค่ะ','มีแค่กากบาทเดียวค่ะ','ในตู้มีแต่ขวดน้ำค่ะ'],
+ ['มีรอยมือสีดำบนกระจก','ผมนับตาได้สามคู่ครับ','เห็นหน้าคนกลับหัวครับ','ผมเห็นตาแค่สองคู่','ฝนตกอยู่หน้าประตูครับ']
+];
+const hints=[
+ ['ดูตรงคอลูกค้าค่ะ','ลองนับเสื้อสีขาวค่ะ','ลองดูเครื่องคิดเงินค่ะ','เช็กเลขตัวสุดท้ายค่ะ','ดูทั้งลูกค้าและเครื่องนะคะ'],
+ ['ใครยืนหลังผมครับ','ลองดูป้ายด้านบนครับ','ผมมองท้ายชั้นไม่ชัด','พี่อ่านเลขบนป้ายได้ไหม','ผมอยู่ทางเดินครับ'],
+ ['พี่ลองดูตู้กลางค่ะ','มีอะไรกลม ๆ ในตู้','ช่วยนับรอยแดงทีค่ะ','มีรอยบนกระจกค่ะ','หนูอยู่ข้างตู้แช่ค่ะ'],
+ ['กระจกมีรอยครับ','เห็นแสงแดง ๆ ครับ','ดูขอบประตูด้านบนครับ','พี่นับแสงดูทีครับ','เช็กทางเข้าครับพี่']
+];
+function setRadio(e){
+ const p=worker(e.cam),tier=reportTier(run.t[p]),sign=e.sign<0?4:e.sign;
+ const answer=tier===3?observations[e.cam][sign]:tier===2||tier===1&&idx%2===0?hints[e.cam][sign]:'… ไม่มีเสียงตอบกลับ';
+ e.hint=answer;radio(p,answer)
+}
+function clearEcho(){
+ const e=deck[idx];if(e)e.veil=false;
+ for(const v of cams)v.classList.remove('veil');
+ drawAt=0
+}
+function showEcho(e){
+ cams[e.cam].classList.toggle('veil',!!e.veil)
+}
+function drawEcho(i,t){
+ const e=deck[idx];
+ const opacity=Math.max(.05,Math.min(1,remaining-limit+e.echoEnd)*2);
+ c.save();c.globalAlpha=Math.min(.88,opacity);c.translate(2*Math.sin(t*7),0);
+ const x=[155,179,226,142][i],y=[72,70,75,64][i];
+ glow(x,y,53,'#26d8ff60');
+ for(const [shift,col] of [[-4,'#6ce9ff'],[3,'#8f64d4'],[0,'#0a1b2a']]){
+  c.save();c.translate(x+shift,y);oval(0,0,12,15,col);path(col,-9,11,10,11,18,21,24,62,-21,62,-18,22);c.restore()
+ }
+ rect(x-6,y,4,2,ice);rect(x+4,y,4,2,ice);
+ for(let k=-3;k<22;k++)rect(x-24+Math.sin(t*11+k)*6,y+k*3,43,1,'#9cedff5e');
+ c.restore()
+}
+function whisper(){
+ if(!enabled||!scene)return;
+ air(scene.f,750,3800,2,.57,.17,0,.15,-.7);
+ air(scene.f,2700,760,1.7,.73,.2,.05,.04,.6);
+ note(scene.f,338,255,.71,.038,0,'sine',.18,.5)
+}
+function volunteer(){
+ if(swapped)return -1;
+ return [0,1,2].filter(p=>p!==lead&&run.t[p]>=90).sort((a,b)=>run.f[a]-run.f[b]||run.t[b]-run.t[a])[0]??-1
+}
+function offerLine(p){
+ const t=run.t[p],f=run.f[p];
+ if(t<40)return '… ไม่มีเสียงตอบกลับ มีเพียงชื่อในใบงาน';
+ if(t<70||f>=75)return ['“พี่ภาคิน หนูก็มีคนรอที่บ้านนะ”','“คราวก่อนพี่บอกว่าจะไม่เสียใครอีกแล้วไง”','“พี่เห็นมือหนูสั่นในกล้องไหม”'][p];
+ if(f>=25)return ['“หนูเริ่มเห็นลูกค้าซ้อนกันแล้วค่ะ”','“พี่ ผมเพิ่งยกของไป ขอพักได้ไหม”','“หนูเห็นเงาในตู้ทั้งที่ไม่มีใครอยู่”'][p];
+ if(t<90)return '“รอบนี้พี่ช่วยดูกล้องให้ดีนะ”';
+ return ['“หนูรับได้นะคะ พี่จะได้มีเงินรักษาลูก”','“พี่ภาคิน ให้ผมช่วยค่ารักษาน้องอีกแรงนะ”','“ถ้าพี่ต้องรีบส่งเงิน หนูช่วยได้ค่ะ”'][p]
+}
+function projected(p,ot){
+ const f=cap(run.f[p]+(ot?25:-20)),t=cap(run.t[p]+(ot?-15:10));
+ return 'ล้า '+f+' • ไว้ใจ '+t
+}
+function showOffer(){
+ mode='offer';clearEcho();hidePatrol();offered++;lead=run.lead;helper=volunteer();$('ot').hidden=false;$('app').classList.add('overtime');
+ $('offerId').textContent='ใบงานพิเศษ '+offered+'/2 • คืนที่ '+(level+1);
+ $('currentCare').textContent=format(treatment())+' / 36,000';
+ $('funded').style.width=Math.min(100,100*treatment()/36000)+'%';
+ $('projected').style.width=Math.min(100,100*(30000+run.ot*2000)/36000)+'%';
+ const gap=6000-run.ot*2000,left=(2-level)*2+3-offered;
+ $('projectInfo').textContent=(gap>0?'รวมค่ากะ 3 คืนแล้วยังขาด '+format(gap)+' • เหลือโอที '+left+' ครั้ง':'ถ้าผ่านครบสามคืน เงินจะพอแล้ว');
+ if(free){
+  $('projectInfo').textContent='ซ้อมตัดสินใจ • เงินกับสถานะทีมใช้เฉพาะกะนี้';
+  $('projected').style.width='0%';
+ }
+ if(!free&&gap>left*2000)$('projectInfo').textContent='เหลือโอที '+left+' ครั้ง • รับทั้งหมดก็ยังขาด '+format(gap-left*2000);
+ $('medLabel').textContent=free?'เงินจำลอง':'ค่ารักษาลูกของภาคิน';
+ $('offerName').textContent=names[lead]+' • '+['นับเงินปิดยอด','ยกของเข้าคลัง','ล้างตู้แช่'][lead];
+ $('condition').textContent='ล้า '+run.f[lead]+' • ไว้ใจ '+run.t[lead]+' • วิทยุ'+reportLabel(run.t[lead]);
+ $('request').textContent=offerLine(lead);
+ $('takeCost').textContent=projected(lead,true);$('restCost').textContent=projected(lead,false);
+ $('delegate').disabled=helper<0;
+ $('delegate').querySelector('span').textContent=helper<0?(swapped?'ใช้สิทธิ์รับแทนคืนนี้แล้ว':'ไม่มีเพื่อนที่ไว้ใจถึง 90'):names[helper]+' รับแทน +฿2,000 • '+names[lead]+' ได้พัก';
+ const fatigue=cap(run.f[lead]+25),trust=cap(run.t[lead]-15);
+ const cost=burden(fatigue);
+ $('costHint').textContent='ถ้า'+names[lead]+'รับเอง • กดค้างเพิ่ม '+cost.add.toFixed(1)+' วิ.'+(cost.cut?' • แถบเขียวแคบลง':'')+' • ภาพซ้อน • วิทยุ'+reportLabel(trust)+(helper>=0?'\nรับแทนได้คืนละครั้ง • '+names[helper]+' จะ'+projected(helper,true):'');
+ const old=c;c=$('portrait').getContext('2d');c.clearRect(0,0,64,95);human(31,91,1,names[lead],false,sceneTime);c=old;
+ $('work').disabled=$('stop').disabled=true;
+ $('ot').scrollTop=0;$('ot').focus({preventScroll:true});drawAt=0;remaining=0;
+ if(enabled&&scene){bell(scene.f,440,.105);bell(scene.f,330,.095,.16)}
+}
+function assign(p,take){
+ run.f[p]=cap(run.f[p]+(take?25:-20));run.t[p]=cap(run.t[p]+(take?-15:10))
+}
+function acceptOffer(n){
+ if(mode!=='offer'||(n===3&&helper<0))return;
+ const who=n===3?helper:lead;hidePatrol();
+ if(n===3){swapped=true;assign(lead,false)}
+ assign(who,n!==2);
+ if(n!==2)run.ot++;
+ run.lead=n===2?(lead+1)%3:who;
+ $('ot').hidden=true;$('app').classList.remove('overtime');
+ // Always encounter the affected worker again before the next offer.
+ linkTask(who);
+ offeredAction=n;mode='feedback';challenge=null;
+ $('timer').hidden=$('rail').hidden=$('skill').hidden=$('action').hidden=true;
+ $('work').hidden=$('stop').hidden=false;$('work').disabled=$('stop').disabled=true;
+ $('message').hidden=false;$('title').style.color=n===2?'var(--ok)':'var(--accent)';
+ $('title').textContent=names[who]+(n===2?' ได้พัก • ไม่เสียงาน':n===3?' รับแทน • ค่ารักษา +฿2,000':' รับโอที • ค่ารักษา +฿2,000');
+ $('message').textContent='ความล้า '+run.f[who]+' • ความไว้ใจ '+run.t[who]+' • วิทยุ'+reportLabel(run.t[who]);
+ radio(who,n===2?'ขอบคุณที่ให้พักนะพี่':run.t[who]<40?'… ไม่มีเสียงตอบกลับ':n===3?'ให้'+names[lead]+' พักเถอะ เดี๋ยวช่วยเอง':'รับงานแล้วพี่');
+ updateStory();
+ remaining=1.35;crewDisplay();last=performance.now();drawAt=0;outcomeCue(true,null,n===2)
+}
+let offeredAction=0;
+$('takeOT').onclick=()=>acceptOffer(1);$('declineOT').onclick=()=>acceptOffer(2);$('delegate').onclick=()=>acceptOffer(3);
+function linkTask(p){
+ const end=offered===1?Math.floor(count()/2):count();
+ const batch=deck.slice(idx,end);
+ const risk=batch.find(e=>e.q===(offered===1?'hold':'tap'));
+ const calm=batch.find(e=>!e.ghost&&e.sign===-1)||batch.find(e=>!e.ghost);
+ // Give the employee one ordinary job and one real threat. Trade cameras
+ // with a later event where possible so unrelated rules stay in play.
+ const cam=p===1&&offered===2?3:p;
+ const future=deck.slice(idx);
+ const other=future.find(e=>e.ghost&&e.cam===cam);
+ if(other){other.cam=risk.cam;other.sign=book[other.cam]}
+ risk.cam=cam;risk.sign=book[cam];risk.afterOT=true;
+ const match=future.find(e=>!e.ghost&&e.cam===cam&&e.sign===-1);
+ if(match){match.cam=calm.cam;match.sign=calm.sign}
+ calm.cam=cam;calm.sign=-1;calm.afterOT=true;
+ const first=idx===1&&level===0?risk:Math.random()<.5?risk:calm;
+ batch.splice(batch.indexOf(first),1);
+ let best=batch.slice(),penalty=Infinity;
+ for(let k=0;k<40;k++){
+  shuffle(batch);
+  const score=batch.reduce((a,e,i)=>a+(e.cam===(i?batch[i-1]:first).cam?1:0),0);
+  if(score<penalty){best=batch.slice();penalty=score}
+  if(!score)break
+ }
+ deck.splice(idx,best.length+1,first,...best)
+}
+
+function displayTime(m){minutes=m;$('clock').textContent=pad(Math.floor(m/60))+':'+pad(m%60)}
+function chooseLevel(l){
+ level=Math.min(l,unlocked());cfg=nights[level];$('choose').value=String(level);
+ $('night').textContent='คืนที่ '+(level+1)+' • '+cfg.name;$('levelID').textContent='NIGHT '+pad(level+1);$('quota').textContent=' / '+goal();$('jobs').classList.remove('done');
+ $('segments').replaceChildren();for(let j=0;j<count();j++)$('segments').append(document.createElement('i'));
+ $('round').textContent='SHIFT 00 / '+count();introText()
+}
+function introText(){
+ $('title').textContent='รอดทั้ง 3 คนถึง 06:00 น. • ทำ '+goal()+' จาก '+cfg.normal+' งาน';
+ $('message').textContent=count()+' เหตุการณ์ • โอที 2 ครั้ง • '+(level?'ระวังภาพหลอก':'ดูกล้องกรอบส้ม');
+ updateStory();
+}
+function styleCamera(kind=''){
+ $('app').classList.toggle('outage',kind==='hold');$('app').classList.toggle('static',kind==='tap')
+}
+function clearHUD(){
+ styleCamera();
+ $('app').inert=false;$('cover').hidden=true;challenge=null;idx=jobs=0;dead=won=false;deck=[];displayTime(0);drawAt=0;
+ $('jobs').textContent=0;$('alive').textContent=3;$('title').style.color='';$('message').hidden=false;
+ $('app').classList.remove('reaction','decide');$('skill').hidden=$('action').hidden=$('timer').hidden=$('rail').hidden=true;
+ cams.forEach((v,i)=>{v.classList.remove('active');ruleRows[i].classList.remove('hot')})
+}
+function resetRun(l){
+ resetPatrol();
+ offered=0;offeredAction=0;swapped=false;ending='';helper=-1;
+ run=free||saveData.run.day===3?fresh():cloneRun(saveData.run);
+ lead=run.lead;
+ $('ot').hidden=true;$('app').classList.remove('overtime');clearEcho();
+ chooseLevel(l);$('choose').value=free?String(level):'story';
+}
+function selectShift(v){
+ free=v!=='story';
+ const l=free?Number(v):saveData.run.day%3;
+ resetRun(l);
+ $('airName').textContent=free?'เล่นอิสระ':'วิทยุกะดึก • บาส';
+ $('airInfo').textContent='ก่อนเริ่มกะ';
+ $('airText').textContent=free?'ฝึกแยกกะโดยไม่กระทบเนื้อเรื่อง':[
+ '“พี่ภาคิน คืนที่พี่สั่งให้พี่ต้นทำต่อ… เขาไม่ได้กลับบ้านนะ”',
+ '“โรงพยาบาลโทรมาอีกแล้วนะพี่ ลูกพี่ยังรออยู่”',
+ '“เช้านี้ให้พวกเราได้กลับบ้านครบทุกคนนะพี่”'
+ ][level];
+ $('wire').classList.remove('quiet');drawAt=0
+}
+function lobby(){
+ silence();mode='intro';clearHUD();rollRules();$('app').classList.remove('live');$('grid').classList.remove('inplay');
+ $('go').hidden=$('choose').hidden=false;$('work').hidden=$('stop').hidden=true;
+ $('reset').disabled=$('pause').disabled=true;$('shop').disabled=false;
+ $('choose').replaceChildren();
+ $('choose').append(new Option(saveData.run.day===3?'เนื้อเรื่องใหม่':'เนื้อเรื่อง • คืน '+(saveData.run.day+1),'story'));
+ nights.forEach((n,i)=>{
+  const opt=new Option('อิสระ • คืน '+(i+1)+(i>unlocked()?' (ล็อก)':''),i);opt.disabled=i>unlocked();$('choose').append(opt)
+ });
+ selectShift('story');renderLobby();window.scrollTo(0,0)
+}
+function paceDeck(){
+ // Start with one ordinary decision, then two short groups containing one QTE each.
+ const list=makeDeck();
+ const grab=predicate=>list.splice(list.findIndex(predicate),1)[0];
+ const first=grab(e=>!e.ghost&&e.sign<0);
+ // The initial task stays constant for a fair comparison between waiting and acting.
+ const swap=list.find(e=>!e.ghost&&e.cam===1&&e.sign===-1);
+ if(swap)swap.cam=first.cam;first.cam=1;
+ const hold=grab(e=>e.q==='hold'),tap=grab(e=>e.q==='tap');
+ const secondNormal=grab(e=>!e.ghost);
+ const ordinary=grab(e=>!e.ghost);
+ const prefix=shuffle([hold,ordinary,...list.splice(0,Math.floor(count()/2)-3)]);
+ return [first,...prefix,...shuffle([tap,secondNormal,...list])]
+}
+function start(l=level){
+ if(!$('market').hidden||$('manual').open||$('brief').open)return;
+ if(mode==='end'&&won){lobby();return}
+ enableAudio();silence();window.scrollTo(0,0);
+ if(mode!=='intro')rollRules();
+ clearHUD();resetRun(l);saveData.last=book.slice();save();deck=paceDeck();
+ $('app').classList.add('live');$('grid').classList.add('inplay');$('shop').disabled=true;
+ $('go').hidden=$('choose').hidden=true;$('reset').disabled=$('pause').disabled=false;
+ $('ledger').hidden=true;nextRound()
+}
+
+function setupBar(){
+ $('timer').hidden=$('rail').hidden=false;remaining=limit;tick=3;last=performance.now();updateTimer();drawAt=0
+}
+function nextRound(){
+ if((offered===0&&idx===1)||(offered===1&&idx===Math.floor(count()/2))){showOffer();return}
+ mode='play';arrangePursuit();challenge=null;let {cam}=deck[idx];limit=cfg.seconds[Math.min(2,Math.floor((idx+.5)*3/count()))]+saveData.tools[0]*.6;
+ cams.forEach((el,j)=>{el.classList.toggle('active',cam===j);ruleRows[j].classList.toggle('hot',cam===j)});
+ $('app').classList.add('decide');$('title').innerHTML='<span>'+team[cam]+'</span> <em>•</em> '+tasks[cam];$('title').style.color='';$('message').hidden=true;$('message').textContent='';
+ $('round').textContent='SHIFT '+pad(idx+1)+' / '+count();$('segments').children[idx].style.background='var(--accent)';
+ $('work').hidden=$('stop').hidden=$('work').disabled=$('stop').disabled=false;
+ const e=deck[idx];const p=worker(cam);
+ e.echo=run.f[p]>=25&&(run.f[p]>=50||e.afterOT||Math.random()<.55);
+ e.echoEnd=e.echo?(run.f[p]>=75?.95:run.f[p]>=50?.8:.65):0;
+ e.veil=e.echo;setRadio(e);updateStory();showEcho(e);
+ setupBar();startSoundscape();eventCue(e);beginPatrol(e);
+ if(e.echo)whisper();
+
+}
+function updateTimer(){
+ const ratio=Math.max(0,remaining/limit),color=remaining<=2?'var(--bad)':'var(--accent)';
+ $('secs').textContent=(Math.ceil(Math.max(0,remaining)*10)/10).toFixed(1);
+ $('bar').style.transform='scaleX('+ratio+')';$('bar').style.background=color;$('timer').style.color=color;
+ if(mode==='play'){
+  displayTime(Math.floor((idx+Math.min(.98,1-ratio))*360/count()));
+  progressPatrol(limit-remaining);
+  const e=deck[idx];if(e.veil&&limit-remaining>=e.echoEnd){e.veil=false;showEcho(e);drawAt=0}
+ }
+ if(remaining<=tick-1&&tick>1){tick--;countCue(tick)}
+}
+function late(){return remaining*1000<=performance.now()-last}
+function respond(cmd){
+ if(mode==='offer'){if(cmd==='work'||cmd==='stop')acceptOffer(cmd==='work'?1:2);return}
+ if(mode!=='play')return;
+ clearEcho();
+ const elapsed=Math.min(limit,limit-remaining+Math.max(0,performance.now()-last)/1000);
+ progressPatrol(elapsed);
+ if(late())cmd='timeout';
+ const e=deck[idx];
+ if(e.contact&&cmd!=='stop'){die(cmd==='timeout'?'เงาถึงตัวก่อนส่งคำสั่ง':'เงาถึงตัวแล้ว แต่คุณยังให้ทำงานต่อ','เมื่อไฟแดงขึ้นให้สั่งหยุดทันที');return}
+ if(e.contact&&!e.ghost){feedback(true,'พ้นเงาแล้ว • เสียงาน 1 ครั้ง','ครั้งหน้า ถ้าภาพปกติให้ทำงานต่อก่อนเงาถึงตัว');return}
+ if(e.ghost){
+  if(cmd!=='stop'){die(cmd==='timeout'?'หมดเวลาก่อนสั่งหยุด':'สั่งทำงานต่อทั้งที่ตรงกับกฎ','ครั้งหน้าให้สั่งหยุด');return}
+  if(e.q){sealPatrol(true);beginChallenge(e.q);return}
+  feedback(true,'สั่งหยุดทัน • '+team[e.cam]+' ปลอดภัย',rules[e.cam]);return
+ }
+ if(cmd==='work'){jobs++;$('jobs').textContent=jobs;if(jobs>=goal()){$('quota').textContent=' ✓';$('jobs').classList.add('done')}}
+ feedback(cmd==='work',cmd==='work'?'ทำงานสำเร็จ +1':cmd==='timeout'?'หมดเวลา • พลาดงาน 1 ครั้ง':'หยุดเกินจำเป็น • พลาดงาน 1 ครั้ง',
+  e.sign!==-1?'เป็นภาพหลอก • ต้องหยุดเมื่อ'+rules[e.cam]:'ภาพปกติ • '+(cmd==='work'?tasks[e.cam]+'เรียบร้อย':'เลือกทำงานต่อเพื่อเก็บงาน'))
+}
+function beginChallenge(type){
+ mode='qte';styleCamera(type);let hold=type==='hold',p=worker(deck[idx].cam),cost=burden(run.f[p]),width=cfg.width+saveData.tools[2]*.1-cost.cut;
+ radio(p,'',true);$('airName').textContent='ระบบ • '+names[p];
+ $('airText').textContent=hold?'กดค้าง '+(cfg.hold-saveData.tools[1]*.4+cost.add).toFixed(1)+' วิ. • จากความล้า +'+cost.add.toFixed(1)+' วิ.':cost.cut?'ความล้าทำให้แถบเขียวแคบลง '+Math.round(cost.cut*100)+' จุดเปอร์เซ็นต์':'รอขีดขาวเข้าเขตสีเขียวแล้วกดครั้งเดียว';
+ challenge={type,need:+(cfg.hold+cost.add-saveData.tools[1]*.4).toFixed(1),pressed:null,held:0,width,left:.28+Math.random()*(.63-width),pos:0};
+ limit=hold?[4.8,4.3,3.9][level]:[5.4,4.8,4.2][level];
+ $('app').classList.remove('decide');$('app').classList.add('reaction');
+ $('title').textContent=hold?'ไฟดับ! กดค้าง '+challenge.need.toFixed(1)+' วิ. ให้เต็มแถบ':'คลื่นแทรก! กดเมื่อขีดขาวอยู่ในแถบเขียว';
+ $('work').hidden=$('stop').hidden=true;$('action').hidden=$('skill').hidden=false;
+ $('action').innerHTML='<kbd>SPACE</kbd> '+(hold?'กดค้างเพื่อจ่ายไฟ':'กดให้ตรงจังหวะ');
+ $('zone').hidden=$('needle').hidden=hold;$('zone').style.left=challenge.left*100+'%';$('zone').style.width=width*100+'%';
+ $('needle').style.left='0%';$('charge').hidden=!hold;$('charge').style.width='0%';
+ setupBar();panicCue(hold)
+}
+function endChallenge(){
+ const hold=challenge.type==='hold';feedback(true,hold?'ไฟกลับมาแล้ว • ทุกคนปลอดภัย':'จับคลื่นสำเร็จ • ทุกคนปลอดภัย',team[deck[idx].cam]+' หยุดงานทันเวลา')
+}
+function qteDown(input){
+ if(mode!=='qte'||challenge.pressed!==null)return;
+ if(late()){expire();return}
+ if(challenge.type==='tap'){
+  if(challenge.pos>=challenge.left&&challenge.pos<=challenge.left+challenge.width)endChallenge();
+  else die('จับจังหวะพลาด','รอขีดขาวเข้าแถบสีเขียวก่อนกด จะรอรอบถัดไปก็ได้')
+ }else{challenge.pressed=input;challenge.since=performance.now();powerSound(challenge.need)}
+}
+function qteUp(input){
+ if(mode!=='qte'||challenge.pressed!==input)return;
+ if(late()){expire();return}
+ if((performance.now()-challenge.since)/1000>=challenge.need){endChallenge();return}
+ resetHold()
+}
+function resetHold(){
+ stopPower();
+ if(!challenge)return;challenge.pressed=null;challenge.held=0;$('charge').style.width='0%'
+}
+function stepChallenge(now){
+ const q=challenge;
+ if(q.type==='hold'){
+  if(q.pressed!==null){
+   q.held=Math.max(0,(now-q.since)/1000);$('charge').style.width=Math.min(100,100*q.held/q.need)+'%';
+   if(q.held>=q.need)endChallenge()
+  }
+ }else{
+  q.pos=1-Math.abs(((limit-remaining)/cfg.sweep)%2-1);
+  const inRange=q.pos>=q.left&&q.pos<=q.left+q.width;
+  if(inRange&&!q.inRange)zoneCue();q.inRange=inRange;$('needle').style.left=q.pos*100+'%'
+ }
+}
+function expire(){
+ if(mode==='play')respond('timeout');
+ else if(mode==='qte')die('หมดเวลารับมือ',challenge.type==='hold'?'กด Space หรือปุ่มจ่ายไฟค้างไว้จนแถบเต็ม':'กด Space หรือแตะปุ่มขณะขีดขาวอยู่ในแถบเขียว')
+}
+function feedback(ok,title,detail){
+ sealPatrol(ok);
+ clearEcho();
+ if(!ok&&deck[idx].echo&&deck[idx].sign===-1)detail='เงาขอบสีฟ้าจางไปแล้ว • รอบหน้ารอภาพนิ่งก่อนสั่ง';
+
+ const special=challenge?.type;stopPower();mode='feedback';styleCamera();challenge=null;$('app').classList.remove('reaction','decide');
+ $('work').hidden=$('stop').hidden=false;$('work').disabled=$('stop').disabled=true;
+ $('rail').hidden=$('timer').hidden=$('action').hidden=$('skill').hidden=true;
+ $('segments').children[idx].style.background=ok?'var(--ok)':'var(--bad)';
+ $('title').style.color=ok?'var(--ok)':'var(--bad)';$('title').textContent=title;$('message').hidden=false;$('message').textContent=detail;
+ displayTime(Math.floor((idx+1)*360/count()));
+ outcomeCue(ok,special,deck[idx].ghost);
+ remaining=1.16;last=performance.now()
+}
+function summary(){return $('clock').textContent+' น. • รอด '+(dead?3-lost:3)+'/3 • งาน '+jobs+' (ขั้นต่ำ '+goal()+') • ร้าน '+format(balance())}
+function modal(label,title,why,button,color){
+ updateReceipt();
+ $('cover').classList.toggle('ending',mode==='end');$('cover').classList.toggle('bad',mode==='end'&&!won);
+ $('back').hidden=false;$('audioPanel').hidden=mode!=='paused';$('statement').hidden=true;
+ $('status').textContent=label;$('status').style.color=color;$('result').textContent=title;$('why').textContent=why;$('stats').textContent=summary();
+ $('again').textContent=button;$('cover').hidden=false;$('app').inert=true;$('browse').hidden=mode==='paused';$('back').textContent=mode==='paused'?'ยกเลิกกะและกลับเมนู':'เลือกคืน';$('again').focus({preventScroll:true})
+}
+function statement(text){
+ $('statement').hidden=false;$('statement').textContent=text;
+}
+function die(reason,tip){
+ const cam=deck[idx].cam,partner=patrol?.arrived&&deck[idx].contact?patrol.buddy:-1;
+ lost=partner>=0?2:1;mode='end';dead=true;ending='bad';drawAt=0;$('alive').textContent=3-lost;
+ clearEcho();silence();endingCue('death');
+ modal('BAD ENDING   /   CAM '+pad(cam+1),team[cam]+(partner>=0?' และ'+names[partner]:'')+' เสียชีวิต',reason+' • '+(deck[idx].contact?'':rules[cam]+' • ')+tip,'ลองคืนเดิมอีกครั้ง  [R]','var(--bad)');
+ statement('วิทยุ • “ภาคิน… ได้ยินไหม? ตอบด้วย”\nเริ่มใหม่จะกลับไปใช้เงินและสถานะทีมตอนต้นคืน')
+}
+function finish(){
+ if(mode!=='feedback')return;
+ mode='end';drawAt=0;silence();
+ if(jobs<goal()){
+  ending='failure';endingCue('quota');
+  modal('FAILURE   /   QUOTA','เช้าแล้ว แต่งานไม่ครบ','ทั้ง 3 คนรอด แต่ทำได้ '+jobs+' จากขั้นต่ำ '+goal()+' งาน • ร้านไม่จ่ายค่ากะ','ลองคืนเดิมอีกครั้ง  [R]','var(--bad)');
+  statement('เริ่มใหม่ได้จากต้นคืนนี้ • เงินและสถานะก่อนเข้ากะยังอยู่');return
+ }
+ won=true;saveData.wins[level]++;endingCue('win');
+ if(!free){run.day++;saveData.run=cloneRun(run)}
+ save();updateStory();
+ const next='กลับหน้าเลือกกะ',note=saved?'':' • เก็บรหัสก่อนปิดในร้านค้า → บันทึกเกม';
+ if(free){
+  ending='practice';modal('FREE PLAY   /   06:00','ผ่านกะอิสระ','พนักงานทั้งสามกลับบ้าน • ได้เครดิตร้าน ฿10,000'+note,next,'var(--ok)');
+  statement('ความคืบหน้าในเนื้อเรื่องยังเหมือนเดิม');return
+ }
+ const money=treatment(),remainingWork=Math.max(0,3-run.ot);
+ if(run.day<3){
+  ending='night';modal('SHIFT COMPLETE   /   NIGHT '+pad(level+1),'กลับบ้านครบทั้ง 3 คน',
+   'เพิ่มค่ารักษา ฿10,000 • ตอนนี้มี '+format(money)+' จาก ฿36,000 • ได้เครดิตร้านอีก ฿10,000',
+   'ดูคู่มือคืนที่ '+(level+2),'var(--ok)');
+  const left=(3-run.day)*2;
+  statement((remainingWork>left?'ถึงรับงานที่เหลือครบ เงินก็ยังขาด '+format((remainingWork-left)*2000):remainingWork?'ยังต้องรับโอทีอีก '+remainingWork+' ครั้ง • เหลือ '+left+' ใบงาน':'ผ่านกะที่เหลือก็จะมีเงินพอแล้ว')+'\nความล้าและความไว้ใจจะติดไปคืนถัดไป'+note);
+  $('back').textContent='พักระหว่างกะ';return
+ }
+ const enough=money>=36000;
+ ending=enough?'good':'bittersweet';
+ modal(enough?'GOOD ENDING   /   06:00':'BITTERSWEET ENDING   /   06:00',
+ enough?'พ่อกำลังไปหาหนู':'ทุกคนปลอดภัย แต่เงินยังขาด',
+ enough?'โรงพยาบาล • ได้รับค่ารักษา ฿36,000 แล้ว\n“พ่อคะ หนูอยากกินข้าวเช้ากับพ่อ”':'โรงพยาบาล • ยังขาด '+format(36000-money)+' สำหรับค่ารักษา\n“พ่อคะ คืนนี้พ่อต้องไปทำงานอีกไหม”',
+ 'กลับหน้าแรก',enough?'var(--ok)':'var(--accent)');
+ statement('ผ่าน 3 คืน • รับโอที '+run.ot+' ครั้ง • ค่ารักษารวม '+format(money)+'\nได้รับเครดิตร้านอีก ฿10,000'+note);
+ $('back').hidden=true
+}
+
+function pause(){
+ if(!['play','feedback','qte','offer'].includes(mode))return;
+ previous=mode;resetHold();silence();mode='paused';modal('MONITOR PAUSED','พักกะชั่วคราว',previous==='qte'&&challenge.type==='hold'?'เมื่อกลับมาให้เริ่มกดค้างใหม่':'นาฬิกากับเงาหยุดอยู่ • กด H เพื่อเปิดคู่มือ','เล่นต่อ  [P]','var(--accent)')
+}
+function resume(){if(mode!=='paused')return;silence();enableAudio();mode=previous;if(mode!=='offer')startSoundscape();last=performance.now();$('cover').hidden=true;$('app').inert=false}
+$('choose').onchange=()=>selectShift($('choose').value);
+$('go').onclick=()=>start();$('work').onclick=()=>respond('work');$('stop').onclick=()=>respond('stop');
+$('pause').onclick=pause;$('reset').onclick=()=>start();
+$('again').onclick=()=>mode==='paused'?resume():won?lobby():start();
+$('back').onclick=()=>lobby();
+$('action').addEventListener('pointerdown',e=>{
+ if(e.button!==0||mode!=='qte')return;
+ e.preventDefault();$('action').setPointerCapture(e.pointerId);qteDown(e.pointerId)
+});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])$('action').addEventListener(name,e=>qteUp(e.pointerId));
+$('action').oncontextmenu=e=>e.preventDefault();
+// Training uses its own canvas, clock and input state. It never writes to the shift or save.
+let training=-1,fromShift=false,practiceStart=0,demoPress=null,demoSince=0,position=0;
+const practiceLabels=['ภาพปกติ','พบสิ่งผิดกฎ','ไฟดับ','คลื่นแทรก'];
+function openManual(train=false){
+ if($('manual').open||!$('market').hidden||mode==='end')return;
+ fromShift=['play','feedback','qte','offer'].includes(mode);
+ if(fromShift)pause();
+ $('guideGoal').textContent='รอดครบ 3 คนถึง 06:00 น. และทำงานอย่างน้อย '+goal()+' จาก '+cfg.normal+' งาน';
+ $('manual').showModal();showLesson(train&&mode==='intro'?0:-1)
+}
+function closeManual(){
+ const playOn=fromShift;fromShift=false;training=-1;demoPress=null;
+ $('manual').close();
+ if(playOn){resume();$('help').blur()}
+ else if(mode==='paused')$('again').focus({preventScroll:true});
+ else $('go').focus({preventScroll:true})
+}
+function showLesson(step){
+ training=step;demoPress=null;practiceStart=performance.now();demoSince=0;position=0;
+ const basic=step<0,done=step===4;
+ $('manual').scrollTop=0;
+ $('guideText').hidden=!basic;$('demo').hidden=basic;
+ $('helpState').textContent=mode==='paused'?'พักกะอยู่ • เวลาหยุดชั่วคราว':basic?'NIGHT SHIFT  /  CCTV':'โหมดซ้อม • ไม่จับเวลา • ไม่มีผลต่อกะจริง';
+ $('manualHeading').textContent=basic?'วิธีเล่น':done?'ซ้อมครบทั้ง 4 ขั้นแล้ว':'ซ้อม '+(step+1)+'/4 • '+practiceLabels[step];
+ $('tryGuide').hidden=mode!=='intro';
+ $('leaveGuide').textContent=fromShift?'เล่นต่อ':mode==='paused'?'กลับเมนูพักเกม':'กลับหน้าก่อนเริ่ม';
+ $('leaveGuide').classList.toggle('primary',mode!=='intro'||done);
+ $('tryGuide').classList.toggle('primary',!done);
+ $('tryGuide').textContent=basic?'ซ้อมกดปุ่ม':done?'ซ้อมอีกครั้ง':'ดูวิธีเล่น';
+ if(basic)return;
+ $('demoSteps').innerHTML=practiceLabels.map((_,i)=>'<i class="'+(i<step?'complete':i===step?'here':'')+'"></i>').join('');
+ const oldCtx=c,oldSeed=seed;
+ paint(0,0,step===1?book[0]:-1,false,$('sampleScreen'));seed=oldSeed;c=oldCtx;
+ $('sampleScreen').className=step===2?'blackout':step===3?'interrupted':'';
+ $('demoRule').textContent=step<2?'กฎกล้อง 01 • หยุดเมื่อ'+rules[0]:step===2?'กดค้างจนแถบเต็มเพื่อจ่ายไฟ':step===3?'กดตอนขีดขาวอยู่ในแถบสีเขียว':'พร้อมเข้ากะแล้ว';
+ $('demoTrack').hidden=step<2||done;
+ $('demoFill').hidden=step!==2;$('demoFill').style.width='0%';
+ $('demoWindow').hidden=$('demoNeedle').hidden=step!==3;
+ $('demoNeedle').style.left='0%';
+ $('demoWork').hidden=$('demoStop').hidden=step>=2;
+ $('demoSpace').hidden=step<2||done;
+ $('demoSpace').querySelector('span').textContent=step===2?'กดค้างเพื่อจ่ายไฟ':'กดให้ตรงจังหวะ';
+ demoHint(['ภาพปกติ • กด 1 หรือแตะ “ทำงานต่อ”','เก็บงานได้ 1 งานแล้ว • ตอนนี้ภาพตรงกฎ ลองกด 2','สั่งหยุดทันแล้ว • ลองกด Space ค้าง 1.1 วินาที','ไฟกลับมาแล้ว • รอจังหวะแล้วกด Space หนึ่งครั้ง','กลับไปเลือกคืน แล้วกด “เริ่มกะ” เมื่อพร้อม'][step]);
+ if(done)$('leaveGuide').focus({preventScroll:true})
+}
+function demoHint(text,warn=false){
+ $('demoAdvice').textContent=text;$('demoAdvice').style.color=warn?'var(--bad)':'var(--ok)'
+}
+function demoChoice(n){
+ if(training<0||training>1)return;
+ if(n===training+1)showLesson(training+1);
+ else demoHint(training?'ภาพตรงกับกฎ ลองกด 2 เพื่อสั่งหยุด':'ภาพไม่ตรงกับกฎ ลองกด 1 เพื่อเก็บงาน',true)
+}
+function demoDown(input){
+ if(training===2&&demoPress===null){demoPress=input;demoSince=performance.now();demoHint('กดค้างไว้อีกนิด…')}
+ else if(training===3){
+  if(position>=.42&&position<=.7)showLesson(4);
+  else demoHint('ยังไม่ตรงจังหวะ รอขีดขาววนกลับมาแล้วลองใหม่',true)
+ }
+}
+function releaseDemo(input){
+ if(training!==2||demoPress!==input)return;
+ if(performance.now()-demoSince>=1100){showLesson(3);return}
+ demoPress=null;$('demoFill').style.width='0%';demoHint('ปล่อยเร็วไปนิด ลองกดค้างจนเต็มแถบ',true)
+}
+function demoFrame(now){
+ if(training===2&&demoPress!==null){
+  const pct=Math.max(0,(now-demoSince)/1100);
+  $('demoFill').style.width=Math.min(100,pct*100)+'%';if(pct>=1)showLesson(3)
+ }else if(training===3){
+  position=1-Math.abs((Math.max(0,now-practiceStart)/1700)%2-1);
+  $('demoNeedle').style.left=position*100+'%'
+ }
+}
+function manualKey(e){
+ if(e.key==='Escape'||e.code==='KeyH'||e.key==='?'){e.preventDefault();if(!e.repeat)closeManual();return}
+ if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.code==='Space'&&training>=0&&training<4){
+  e.preventDefault();if(!e.repeat)demoDown('key');return
+ }
+ if(e.repeat)return;
+ if(['Digit1','Numpad1','Digit2','Numpad2'].includes(e.code)){e.preventDefault();demoChoice(Number(e.code.slice(-1)))}
+}
+$('manual').addEventListener('cancel',e=>{e.preventDefault();closeManual()});
+$('help').onclick=$('pauseHelp').onclick=()=>openManual();
+$('dismiss').onclick=$('leaveGuide').onclick=()=>closeManual();
+$('practiceNow').onclick=()=>openManual(true);
+$('tryGuide').onclick=()=>showLesson(training<0||training===4?0:-1);
+$('demoWork').onclick=()=>demoChoice(1);$('demoStop').onclick=()=>demoChoice(2);
+$('demoSpace').onpointerdown=e=>{
+ if(e.button!==0)return;e.preventDefault();$('demoSpace').setPointerCapture(e.pointerId);demoDown(e.pointerId)
+};
+$('demoSpace').oncontextmenu=e=>e.preventDefault();
+for(const name of ['pointerup','pointercancel','lostpointercapture'])$('demoSpace').addEventListener(name,e=>releaseDemo(e.pointerId));
+window.addEventListener('blur',()=>{if(demoPress!==null)releaseDemo(demoPress)});
+$('keyGuide').onclick=e=>{if(e.target.closest('span'))openManual(true)};
+
+window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('keydown',e=>{
+ if($('brief').open){if(e.key==='Escape')$('brief').close();return}
+ if($('manual').open){manualKey(e);return}
+ if(e.code==='Space'&&(mode==='qte'||mode==='offer'))e.preventDefault();
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!$('market').hidden){if(e.key==='Escape')leaveShop();return}
+ if(e.code==='KeyH'||e.key==='?'){e.preventDefault();openManual();return}
+ if(e.target.tagName==='SELECT'&&mode==='intro'&&e.key!=='Enter')return;
+ if(mode==='intro'&&['Digit1','Digit2','Numpad1','Numpad2','Space'].includes(e.code)&&!(e.code==='Space'&&e.target.tagName==='BUTTON')){
+  e.preventDefault();openManual(true);return
+ }
+ if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+ const key=e.key.toLowerCase();
+ if(e.code==='Space'&&mode==='offer')acceptOffer(3);
+ else if(e.code==='Space'&&mode==='qte')qteDown('space');
+ else if(key==='1'||e.code==='Digit1')respond('work');
+ else if(key==='2'||e.code==='Digit2')respond('stop');
+ else if(e.code==='KeyR'||key==='enter'&&mode==='intro')start();
+ else if(e.code==='KeyP'||key==='escape')mode==='paused'?resume():pause();
+ else if(e.code==='KeyM')$('sound').click();else return;e.preventDefault()
+});
+window.addEventListener('keyup',e=>{if(e.code==='Space'){
+ if($('manual').open)releaseDemo('key');else qteUp('space')
+}});
+function frame(now){
+ if($('manual').open)demoFrame(now);
+ scoreStep();
+ const dt=Math.max(0,(now-last)/1000);last=Math.max(now,last);
+ if(mode==='play'||mode==='qte'){
+  remaining-=dt;updateTimer();if(remaining<=0)expire();else if(mode==='qte')stepChallenge(now)
+ }else if(mode==='feedback'){
+  remaining-=dt;if(remaining<=0){if(offeredAction){offeredAction=0;nextRound()}else if(idx+1===count())finish();else{idx++;nextRound()}}
+ }
+ if(mode!=='paused'&&mode!=='end')sceneTime+=Math.min(.15,dt);
+ if(!drawAt||(now>=drawAt&&mode!=='paused'&&mode!=='end'&&$('market').hidden)){
+  if(mode==='intro'){drawFront(sceneTime)}else{const e=deck[idx];for(let i=0;i<4;i++){const active=e&&e.cam===i;paint(i,sceneTime,active&&mode!=='offer'&&!offeredAction?e.sign:-1,dead&&active);if(active&&e.veil&&!dead)drawEcho(i,sceneTime)}}
+  drawAt=now+(mode==='intro'?65:48)
+ }
+ requestAnimationFrame(frame)
+}
+// The hunter travels while the decision clock is running. No world time passes in a menu.
+let attempts=0,assists=0,contacts=0;
+let patrol=null,mark=-1,shadowRoom=3,lost=0;
+const trace=$('trace'),clamp01=x=>Math.max(0,Math.min(1,x));
+const teamTiles=[];
+for(let k=0;k<3;k++){
+ const tile=document.createElement('div');tile.className='crewTile';
+ tile.innerHTML='<canvas width="48" height="48"></canvas><b>'+names[k]+'<small></small></b>'+
+  ['ล้า','ไว้ใจ'].map(label=>'<div class="crewMetric">'+label+' <span aria-hidden="true"><i></i></span><strong></strong></div>').join('');
+ $('crew').append(tile);teamTiles.push(tile)
+}
+for(let i=0;i<13;i++){
+ const v=document.createElement('i');v.style.setProperty('--w',4+(i*7)%14+'px');v.style.animationDelay=-i*.13+'s';$('wave').append(v)
+}
+function portrait(canvas,i){
+ const old=c;c=canvas.getContext('2d');c.clearRect(0,0,48,48);
+ human(24,91,1.08,names[i],false,0);c=old
+}
+function crewDisplay(){
+ teamTiles.forEach((tile,i)=>{
+  portrait(tile.firstChild,i);
+  const h=patrol,rest=h?.rest?.includes(i),a=h?.arrived&&h.buddy===i&&!h.closed;
+  tile.classList.toggle('rescuer',!!a);tile.classList.toggle('tracked',mark===i);
+  tile.querySelector('small').textContent=a?'ช่วย':rest?'พัก':mark===i?'ถูกตาม':'';
+  const [fatigueText,trustText]=tile.querySelectorAll('strong');
+  fatigueText.textContent=run.f[i];trustText.textContent=run.t[i];
+  const [f,t]=tile.querySelectorAll('i');f.style.width=run.f[i]+'%';t.style.width=run.t[i]+'%';
+  const state=i===h?.p&&h?.event.cam===3?'หน้าร้าน':a?'กำลังช่วย':rest?'กำลังพัก':i===h?.p&&h?.event.contact?'พบเงา':mark===i?'ถูกตาม':'ประจำจุด';
+  cams[i].querySelector('.id').textContent=names[i]+' • '+state;
+  tile.title=names[i]+' • ความล้า '+run.f[i]+' • ความไว้ใจ '+run.t[i];tile.setAttribute('aria-label',tile.title)
+ })
+}
+function updateReceipt(){
+ $('receiptHead').textContent='24 MART  /  013     •     NIGHT '+pad(level+1);
+ $('receiptBar').textContent='พบเงา '+attempts+' ครั้ง   /   ถึงตัว '+contacts+' ครั้ง   /   เพื่อนช่วย '+assists+' ครั้ง';
+ $('receiptCode').textContent='NS–013–'+pad(level+1)+'–'+pad(idx+1)+'–'+pad(contacts);
+ $('pausedCrew').textContent=names.map((n,i)=>n+'  ล้า '+run.f[i]+'  ไว้ใจ '+run.t[i]).join('    •    ');
+}
+function hidePatrol(){
+ patrol=null;$('app').classList.remove('atRisk','redZone');
+ cams.forEach(v=>v.classList.remove('haunted','assisting','resting'));
+ trace.className='';trace.style.setProperty('--reach','0%');$('traceTitle').textContent='สแกนพื้นที่';$('rescue').textContent='พร้อมรับสัญญาณ'
+}
+function resetPatrol(){hidePatrol();mark=-1;lost=0;shadowRoom=3;attempts=assists=contacts=0}
+function arrangePursuit(){
+ // Preserve each linked overtime pair and QTE type. Prefer bringing the marked worker back into frame.
+ const e=deck[idx];if(!e||e.afterOT||idx===0)return;
+ const target=mark>=0?mark:run.f.indexOf(Math.max(...run.f));
+ if(worker(e.cam)===target||mark<0&&(run.f[target]<25||idx%3!==0))return;
+ const cam=target===1&&shadowRoom!==3?3:target;
+ const next=deck.slice(idx+1).find(v=>!v.afterOT&&v.ghost===e.ghost&&v.cam===cam);
+ if(next){[next.cam,e.cam]=[e.cam,next.cam];[next.sign,e.sign]=[e.sign,next.sign]}
+ else if(mark>=0){e.cam=cam;e.sign=e.ghost?book[cam]:-1}
+}
+function stepNoise(stage){
+ if(!enabled||!scene)return;
+ const lr=stage%2?.47:-.48;
+ note(scene.f,105+stage*4,36,.24,.15+stage*.014,0,'triangle',.005,lr);
+ air(scene.f,740,130,1.45,.19,.12,.01,.007,lr);
+ if(stage===3){bell(scene.f,660,.07,.06);bell(scene.f,881,.05,.16)}
+ if(stage===5){
+  note(scene.f,173,47,.74,.19,0,'sawtooth',.04);
+  air(scene.f,2900,420,2,.84,.39,0,.014)
+ }
+}
+function beginPatrol(e){
+ hidePatrol();
+ const p=worker(e.cam),f=run.f[p],tracked=p===mark;
+ const hunt=idx===0||!!e.afterOT||tracked||f>=50||(f>=25&&f===Math.max(...run.f))||(idx+level)%4===0;
+ const source=shadowRoom===e.cam?[3,0,1,2][e.cam]:shadowRoom;
+ const ally=[0,1,2].filter(i=>i!==p&&run.t[i]>=85&&run.f[i]<70)
+   .sort((a,b)=>run.f[a]-run.f[b]||run.t[b]-run.t[a])[0]??-1;
+ const base=Math.max(e.echoEnd+.78,limit*(.72-f*.00135-(tracked?.14:0)));
+ const rest=[0,1,2].filter(i=>i!==p&&run.f[i]>=75);
+ patrol={event:e,p,source,hunt,tracked,rest,buddy:ally,arrived:false,phase:0,step:0,closed:false,
+  reach:Math.min(limit-.9,base+(ally>=0?.32:0)),rested:false,ratio:0};
+ cams.forEach((v,i)=>v.classList.toggle('resting',rest.includes(i)));
+ if(hunt){
+  attempts++;trace.className='approach';$('app').classList.add('atRisk');
+  $('traceTitle').textContent=(tracked?'ตามติด ':'เงา ')+pad(source+1)+' → '+pad(e.cam+1);
+  $('rescue').textContent='ยังไม่ถึงตัว • ใช้กฎกล้อง';
+  cams[source].classList.add('haunted')
+ }else{
+  $('traceTitle').textContent='ไม่พบเงาเคลื่อนที่';
+  $('rescue').textContent=rest.length?rest.map(i=>names[i]).join(' และ ')+' กำลังพัก':'ตรวจภาพตามกฎกล้อง'
+ }
+ crewDisplay();progressPatrol(0)
+}
+function progressPatrol(elapsed){
+ const h=patrol;if(!h||h.closed||h.event!==deck[idx]||mode!=='play')return;
+ if(elapsed>=.65&&!h.rested&&h.rest.length){
+  h.rested=true;h.rest.forEach(i=>run.f[i]=cap(run.f[i]-10));updateStory();crewDisplay()
+ }
+ if(!h.hunt)return;
+ const e=h.event,prev=h.ratio;h.ratio=Math.max(prev,clamp01(elapsed/h.reach));
+ trace.style.setProperty('--reach',(100*h.ratio).toFixed(1)+'%');
+ const step=Math.floor(h.ratio*5);
+ if(step>h.step){stepNoise(step);h.step=step}
+ if(prev<.37&&h.ratio>=.37){
+  cams[h.source].classList.remove('haunted');cams[e.cam].classList.add('haunted');shadowRoom=e.cam;
+  $('traceTitle').textContent='เงาเข้าใกล้'+names[h.p];$('rescue').textContent='ยังใช้กฎกล้อง • รีบตัดสินใจ'
+ }
+ if(prev<.52&&h.ratio>=.52){
+  if(h.buddy>=0){
+   assists++;h.arrived=true;cams[h.buddy].classList.add('assisting');
+   $('rescue').textContent=names[h.buddy]+' มาช่วย • ยังใช้กฎกล้อง';crewDisplay()
+  }else $('rescue').textContent='ไม่มีคนช่วย • ยังใช้กฎกล้อง'
+ }
+ if(h.ratio>=1&&!e.contact){
+  contacts++;e.contact=true;mark=h.p;shadowRoom=e.cam;
+  const cost=h.arrived?10:20;
+  run.f[h.p]=cap(run.f[h.p]+cost);
+  if(h.arrived)run.f[h.buddy]=cap(run.f[h.buddy]+10);
+  $('app').classList.add('redZone');trace.className='danger';
+  $('traceTitle').textContent='เงาถึงตัว • สั่งหยุด 2';
+  $('rescue').textContent=h.arrived?names[h.p]+' + '+names[h.buddy]+' ล้าคนละ 10':names[h.p]+' ล้า +20';
+  $('title').textContent=(h.arrived?names[h.p]+' และ'+names[h.buddy]:names[h.p])+' • สั่งหยุดเดี๋ยวนี้!';
+  $('airName').textContent='แจ้งเหตุ • กล้อง '+pad(e.cam+1);$('airText').textContent='กด 2 แม้ภาพเดิมจะปกติ • เงาจะตามมาอีกครั้ง';
+  $('airInfo').textContent='ล้า '+run.f[h.p]+' / ไว้ใจ '+run.t[h.p];$('wire').classList.remove('quiet');
+  updateStory();crewDisplay();drawAt=0
+ }
+}
+function sealPatrol(ok){
+ const h=patrol;if(!h||h.closed)return;
+ h.closed=true;h.sealedAt=sceneTime;trace.style.setProperty('--reach','0%');
+ const e=h.event;
+ if(!e.contact&&ok&&h.hunt){
+  if(mark===h.p)mark=-1;
+  shadowRoom=h.source;
+  $('traceTitle').textContent='เงาถอยกลับ';$('rescue').textContent=h.arrived?names[h.buddy]+' กลับจุดเฝ้าแล้ว':'ปลอดภัย • ไม่มีใครล้าเพิ่ม'
+ }else if(e.contact){
+  $('traceTitle').textContent='เงายังตาม'+names[h.p];
+  $('rescue').textContent=h.arrived?'ทั้งสองคนล้าเพิ่ม 10':'ล้าเพิ่ม 20 • เงาจะมาเร็วขึ้น'
+ }else{
+  $('traceTitle').textContent=ok?'ผ่านจุดตรวจ':'เสียงาน 1 ครั้ง';
+  $('rescue').textContent=h.rested?h.rest.map(i=>names[i]).join(' และ ')+' พักแล้ว • ล้าลด 10':'กำลังตรวจกล้องถัดไป'
+ }
+ trace.className=e.contact?'danger':'';
+ $('app').classList.remove('atRisk','redZone');
+ cams.forEach(v=>v.classList.remove('haunted','assisting'));
+ crewDisplay();drawAt=0
+}
+function onDuty(i,x,y,scale,name,t){
+ const h=patrol;
+ if(!h||c.canvas!==cams[i].firstChild){human(x,y,scale,name,false,t);return}
+ if(i===1&&h.event.cam===3)return;
+ if(!h.closed&&h.arrived&&i===h.buddy)return;
+ if(h.rest.includes(i)){
+  human(x-20,y,scale*.75,name,false,t);print('z',x-7,y-65,12,ice);print('Z',x+1,y-72,14,ice);return
+ }
+ human(x,y,scale,name,false,t)
+}
+function stalker(x,y,s,t){
+ c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);c.translate(0,2*Math.sin(4*t));
+ glow(0,-55,54,'#ff142260');oval(0,0,30,6,'#140b14bb');
+ for(let k=1;k>=0;k--){
+  const col=k?'#dc3645':'#0a0813';
+  oval(0,-82,12+k,16+k,col);
+  path(col,-11-k,-82,10+k,-78,18+k,-49,26+k,-2,9,0,-2,-8,-16,0,-22-k,-2,-15-k,-59);
+  for(const d of [-1,1]){
+   let sway=Math.sin(t*3+d)*6;
+   line(d*11,-65,d*28,-44+sway,col,7+k);line(d*28,-44+sway,d*30,-20+sway,col,4+k);
+   for(let j=-1;j<=1;j++)line(d*30+j*2,-23+sway,d*(30+j*4),-12+sway,col,1);
+  }
+ }
+ for(let j=-15;j<16;j+=3)rect(j,-80,2,27+14*Math.sin(t+j),'#090710');
+ path('#dac4ad',-6,-89,8,-90,6,-80,1,-74,-5,-79);
+ rect(-7,-87,15,4,'#240b16');rect(-4,-86,3,2,'#ff5940');rect(4,-86,2,2,'#ff5940');rect(-1,-81,3,5,'#350912');
+ for(let j=0;j<8;j++)rect(-26+Math.sin(j+8*t)*15,-86+j*10,39,1,'#ff443937');
+ c.restore()
+}
+function paintPatrol(i,t){
+ const h=patrol;if(!h)return;
+ const e=h.event;
+ if(i===3&&e.cam===3)human(60,164,.98,'บาส',false,t);
+ if(!h.hunt)return;
+ const f=h.closed?clamp01(1-(t-h.sealedAt)/.38):1;
+ if(!f)return;
+ const x=[111,131,100,60][e.cam],r=h.ratio*f;
+ c.save();c.globalAlpha=f;
+ if(i===h.source&&r<.37)stalker(196+(r/.37)*110,138,.65+.4*r,t);
+ if(i===e.cam){
+  if(r>=.37){
+   const k=clamp01((r-.37)/.63);
+   // Approach from the side, leaving the numeric signs and rule landmarks visible.
+   const a=i===0?24+37*k:x-65+30*k;
+   stalker(a,113+46*k,.54+.54*k,t);
+   if(e.contact){glow(x,109,90,'#ff14114d');rect(0,0,320,180,'#ed203519')}
+  }
+  if(h.arrived){
+   const k=clamp01((r-.52)/.38),dest=[149,251,141,266][i],v=dest+(i===1||i===3?54:14)*(1-k);
+   c.save();c.globalAlpha*=clamp01(k*4);
+   human(v,164-5*Math.abs(Math.sin(15*t))*(1-k),.96,names[h.buddy],false,t,-1);
+   const label=names[h.buddy]+' ช่วย';c.fillStyle='#122129';c.fillRect(v-22,69,45,17);c.font='bold 11px Tahoma,sans-serif';c.fillStyle='#baffde';c.fillText(label,v-18,81);c.restore();
+  }
+ }
+ c.restore()
+}
+
+// Custom pixel lettering, storefront and rainy street. Drawn locally, including the reflection buffer.
+const alphabet={
+ N:['1100001','1110001','1111001','1101101','1100111','1100011','1100011','1100011','1100011'],
+ I:['11111','11111','01110','01110','01110','01110','01110','11111','11111'],
+ G:['0111110','1111111','1100011','1100000','1101111','1100111','1100011','1111111','0111110'],
+ H:['1100011','1100011','1100011','1111111','1111111','1100011','1100011','1100011','1100011'],
+ T:['11111111','11111111','00011000','00011000','00011000','00011000','00011000','00011000','00011000'],
+ S:['0111110','1111111','1100011','1100000','0111110','0000011','1100011','1111111','0111110'],
+ F:['1111111','1111111','1100000','1111110','1111110','1100000','1100000','1100000','1100000'],
+ M:['1100011','1110111','1111111','1101011','1100011','1100011','1100011','1100011','1100011'],
+ A:['0111110','1111111','1100011','1100011','1111111','1111111','1100011','1100011','1100011'],
+ R:['1111110','1111111','1100011','1100011','1111110','1111100','1101100','1100110','1100011'],
+ '2':['0111110','1111111','1100011','0000011','0000110','0011100','1110000','1111111','1111111'],
+ '4':['0000110','0001110','0011110','0110110','1100110','1111111','1111111','0000110','0000110']
+};
+function glyphs(str,draw){
+ let x=0;
+ for(let ch of str){
+  if(ch===' '){x+=4;continue}
+  const g=alphabet[ch];g.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='1')draw(x+i,j)});
+  x+=g[0].length+1
+ }
+}
+function heading(){
+ let svg='<defs><linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9e2"/><stop offset=".76" stop-color="#ffe6b7"/><stop offset="1" stop-color="#ffc181"/></linearGradient><linearGradient id="chili" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9761"/><stop offset=".4" stop-color="#ff634c"/><stop offset="1" stop-color="#fc3659"/></linearGradient></defs>';
+ ['NIGHT','SHIFT'].forEach((word,row)=>{
+  let d='';glyphs(word,(x,y)=>d+='M'+x+' '+y+'h1v1h-1z');
+  svg+='<g transform="translate(5 '+(row?40:1)+') scale(5.01 3.74) skewX(-5)"><path d="'+d+'" transform="translate(.4 .85)" fill="'+(row?'#701937':'#af5352')+'"/><path d="'+d+'" fill="url(#'+(row?'chili':'cream')+')"/></g>'
+ });
+ $('logotype').innerHTML=svg
+}
+heading();
+function renderLobby(){
+ if(!run)return;
+ $('missionText').innerHTML=free?'ซ้อมคืนที่ '+(level+1)+' • ทำอย่างน้อย '+goal()+' งาน<br>สถานะทีมจะเริ่มใหม่ทุกกะ':'พาทั้ง 3 คนรอดถึง <b>06:00</b> น. และหาเงินรักษาลูก<br>อีก <b>'+format(Math.max(0,36000-treatment()))+'</b> ภายใน '+(3-run.day)+' คืน';
+ $('teamLine').replaceChildren();
+ for(let i=0;i<3;i++){
+  const el=document.createElement('div');el.innerHTML='<canvas width="48" height="48"></canvas><div><b>'+names[i]+'</b><span>ล้า '+run.f[i]+' · ไว้ใจ '+run.t[i]+'</span></div>';
+  $('teamLine').append(el);portrait(el.firstChild,i)
+ }
+}
+$('briefBtn').onclick=()=>{
+ $('briefText').innerHTML='<div class="briefLead">ภาคิน หัวหน้ากะ • คืน '+(level+1)+' / 3 • '+cfg.name+' • เก็บงานอย่างน้อย '+goal()+' จาก '+cfg.normal+' งาน</div>'+
+ rules.map((r,i)=>'<div class="briefRow"><b>'+pad(i+1)+'</b><div><strong>'+rooms[i]+'</strong><br>หยุดเมื่อ'+r+'</div></div>').join('')+
+ '<div class="briefLead">ภาพซ้อนสีฟ้าจะจางเอง • ก่อนเงาขอบแดงถึงตัวให้ใช้กฎกล้อง เมื่อถึงตัวแล้วกด 2 เสมอ</div><p>'+ $('airText').textContent+'</p>';
+ $('brief').showModal()
+};
+$('closeBrief').onclick=$('ack').onclick=()=>$('brief').close();
+const street=$('street'),storeArt=document.createElement('canvas');
+storeArt.width=640;storeArt.height=360;
+let artSeed=2177,catAt=-10;
+const dust=()=>((artSeed=Math.imul(1664525,artSeed)+1013904223>>>0)/4294967296);
+function letters(text,x,y,s,col){glyphs(text,(i,j)=>rect(x+i*s,y+j*s,s,s,col))}
+function cable(x,y,u,v,sag,col,w=1){
+ for(let i=x;i<=u;i++){
+  const q=(i-x)/(u-x);rect(i,y+(v-y)*q+4*sag*q*(1-q),1,w,col)
+ }
+}
+function tree(x,y,r,base,edge){
+ for(let j=0;j<46;j++){
+  const d=dust()*Math.PI*2,z=dust()*r;
+  let u=x+Math.cos(d)*z,v=y+Math.sin(d)*z*.77;
+  const b=4+dust()*r*.27;
+  oval(u,v,b,b*.72,base);
+  for(let k=0;k<12;k++)rect(u+(dust()-.5)*b*2,v-b*.6+dust()*b,1+dust()*3,1+dust()*2,dust()<.25?edge:base)
+ }
+}
+function lowerStock(x,y,w,rows){
+ for(let j=0;j<rows;j++){
+  const by=y+j*10;rect(x,by,w,2,'#133040');rect(x,by,w,1,'#73beb5');
+  for(let i=x+1;i<x+w-2;i+=3+Math.floor(dust()*3)){
+   const h=3+dust()*5;rect(i,by-h,2+dust(),h,['#478688','#fff3b0','#9a594f','#e07d58','#493a5d','#53776d'][Math.floor(dust()*6)]);
+   rect(i,by-h,2,1,'#fafac47a')
+  }
+ }
+}
+function makeStreet(){
+ const old=c;c=storeArt.getContext('2d');
+ grad(0,0,640,238,'#0b1025','#2e355e');grad(0,60,640,161,'#2d275a00','#a05c77');
+ glow(469,87,149,'#de484441');glow(474,80,86,'#ff70334b');
+ for(let i=0;i<225;i++)rect(dust()*640,dust()*139,1,1,'#ffdcc669');
+ for(let i=0;i<49;i++){
+  const l=1-Math.abs((i-24)/25);
+  const extent=Math.round(Math.sqrt(1-(1-l)**2)*40);
+  rect(468-extent,32+i*1.62,extent*2,2,i<23?'#ffd18a':i<33?'#ffaf79':'#fc806a')
+ }
+ for(let i=0;i<84;i++){
+  const x=201+dust()*435,y=15+dust()*122;
+  rect(x,y,12+dust()*67,1+dust()*3,'#231c4166');rect(x-9,y+3,36,1,'#ed876c33')
+ }
+ for(let layer=0;layer<3;layer++){
+  for(let x=130;x<=640;){
+   const w=11+Math.floor(dust()*28),y=Math.floor(91+layer*24+dust()*64);
+   const col=['#3c3659','#222644','#131d36'][layer];
+   rect(x,y,w,235-y,col);rect(x+3,y-5,w/3,6,col);
+   if(dust()<.5){rect(x+6,y-19,1,16,col);rect(x+6,y-19,1,2,'#ffa077')}
+   for(let a=x+3;a<x+w-3;a+=5)for(let j=y+4;j<220;j+=7)
+    if(dust()>.64)rect(a,j,2,2,dust()<.5?'#feab686b':'#68dcd952');
+   x+=w
+  }
+ }
+ for(let i=0;i<9;i++)tree(140+i*68,167+dust()*26,25+dust()*17,'#14162e','#344065');
+ for(const x of [254,574]){
+  rect(x,11,5,242,'#0d0e20');rect(x-11,25,28,3,'#111226');rect(x-14,46,32,3,'#0c0d20');
+  for(let a=x-10;a<=x+15;a+=8){rect(a,20,3,6,'#0d0d20');rect(a,42,3,6,'#0f1127')}
+  rect(x+3,55,9,16,'#15182b');rect(x+5,57,6,2,'#534561');rect(x,110,1,123,'#784758')
+ }
+ for(const [y,s] of [[21,36],[24,43],[42,37],[46,55],[56,33]]){
+  cable(253,y,579,y+3,s,'#151124');cable(41,4,253,y,s*.6,'#111226');cable(579,y+3,684,y-57,s*.5,'#0e1121')
+ }
+ for(let x of [307,312,329,350]){rect(x,55+(x-307)*.25,3,4,'#131328');rect(x+1,54+(x-307)*.25,3,2,'#111223')}
+ for(const x of [302,516]){
+  rect(x,106,3,42,'#1a2035');rect(x-4,108,13,1,'#231725');rect(x-1,107,3,2,'#ff8046')
+ }
+ rect(330,117,72,19,'#17233a');rect(330,117,72,2,'#536079');rect(335,121,18,12,'#243650');
+ for(let a=358;a<399;a+=3)rect(a,122,1,10,'#364959');
+ rect(460,112,57,23,'#19223c');rect(460,112,58,2,'#656389');rect(462,116,2,13,'#5a4965');
+ for(let a=467;a<514;a+=4)rect(a,116,2,12,'#272e45');
+ // Wet asphalt, building shell and parallel strips of neon.
+ grad(0,233,640,127,'#1c2942','#080f22');
+ rect(308,128,273,122,'#12182c');path('#1a2137',581,128,637,151,637,244,581,250);
+ for(let i=0;i<13;i++)line(584,155+i*7,639,166+i*6,'#292a41');
+ rect(317,153,248,89,'#212d3c');grad(318,172,242,55,'#fbe59b','#5fbab0');
+ for(let x=321;x<558;x+=10)rect(x,177,6,1,'#fffedb');
+ for(let x=321;x<554;x+=32){
+  path('#f9f7d7',x,187,x+8,173,x+11,173,x+3,187);
+  rect(x+9,174,10,1,'#fff9db')
+ }
+ lowerStock(320,203,92,4);lowerStock(461,202,98,4);
+ rect(412,189,53,54,'#387a78');rect(415,191,47,40,'#9fdab2');
+ lowerStock(417,205,42,3);
+ rect(415,221,45,18,'#223b4a');rect(416,225,43,7,'#134653');
+ for(let x of [317,347,378,409,434,462,493,526,557]){
+  rect(x,171,4,71,'#122439');rect(x+3,171,1,71,'#467a86');
+  path('#a2eaf029',x+5,222,x+21,179,x+26,179,x+9,222)
+ }
+ for(let y of [189,230,239])rect(318,y,241,3,'#1e3c46');
+ for(let x of [412,437]){
+  rect(x,188,25,2,'#97c9b3');rect(x,213,24,4,'#ff7854');rect(x,215,24,1,'#f9d19b');rect(x+(x===412?19:3),207,1,16,'#ece3b1')
+ }
+ for(let x of [325,384,499,532]){
+  rect(x,195,14,18,'#eab998');rect(x+1,196,12,4,'#d04d47');rect(x+1,201,10,2,'#75535b');rect(x+3,206,7,5,'#44847d')
+ }
+ rect(315,169,248,4,'#ffe3a5');rect(309,241,273,7,'#13192b');
+ for(let x of [310,560,575]){
+  rect(x,160,6,84,'#263751');rect(x,164,1,76,'#914e68');rect(x+5,166,1,72,'#72b2ba')
+ }
+ rect(301,129,285,42,'#090f21');
+ path('#23354d',586,130,640,152,640,178,586,170);
+ for(let [y,h,color] of [[130,3,'#92859b'],[134,5,'#f34952'],[139,3,'#ffb35f'],[142,15,'#bdefd9'],[157,5,'#24b39e'],[163,3,'#79e4c7']]){
+  rect(302,y,283,h,color);path(color,585,y,640,152+(y-130)*.64,640,152+(y+h-130)*.64,585,y+h)
+ }
+ path('#130f2e77',585,130,640,150,640,179,585,170);
+ rect(376,125,133,42,'#11233b');rect(377,126,131,39,'#227f88');rect(378,127,129,37,'#11192e');
+ rect(378,128,128,1,'#fff9b8');rect(378,163,128,1,'#ffe0ac');
+ letters('24',390,136,2,'#ff6454');letters('MART',427,136,2,'#fff0bd');
+ rect(421,136,2,18,'#4ae0c6');
+ for(let x of [323,363,399,455,493,537,570]){
+  rect(x,168,14,2,'#fffde1');glow(x,172,29,'#ffd26c46')
+ }
+ glow(411,148,50,'#ff3b3828');glow(495,174,74,'#2dede333');
+ glow(333,206,69,'#20cece22');
+ // Outdoor vending machine and parked moped.
+ rect(566,188,34,59,'#0b1426');rect(568,188,31,56,'#b53952');rect(570,190,26,28,'#ffd9a1');
+ lowerStock(571,199,24,2);rect(570,222,17,3,'#e77574');rect(590,223,5,4,'#67ebd4');rect(573,233,20,5,'#3a233a');rect(597,188,3,55,'#501e40');
+ rect(602,195,18,50,'#233454');rect(604,196,14,7,'#549694');rect(606,198,10,3,'#13223a');
+ // Pole sign, curb, fence and traffic barriers.
+ rect(0,249,640,4,'#43506a');rect(0,253,640,3,'#0c1023');
+ for(let x=0;x<638;x+=30)rect(x,250,16,2,'#ae706a');
+ for(let x=239;x<308;x+=4)rect(x,224,2,26,'#121a2e');
+ rect(224,224,84,2,'#19223a');
+ rect(284,94,6,157,'#0d1021');rect(286,142,1,109,'#686384');
+ rect(262,85,48,54,'#0a1022');rect(264,87,44,50,'#49d4bc');rect(266,89,40,43,'#18233c');
+ letters('24',271,96,2,'#ffdd89');rect(266,120,40,5,'#ef4054');rect(266,125,40,3,'#ff9141');
+ glow(286,111,45,'#ff80353b');
+ for(let x of [309,371,405,470,557]){
+  rect(x-1,247,6,2,'#0c222a');rect(x,231,4,17,'#ed7855');rect(x,234,4,3,'#f1ca93');rect(x,241,4,6,'#652946')
+ }
+ for(let x of [323,355]){
+  oval(x,242,9,9,'#0b1023');oval(x,242,5,5,'#696776');oval(x,242,3,3,'#0b1829')
+ }
+ path('#151831',311,236,316,226,333,226,339,232,348,232,343,215,352,217,362,234,358,236,350,235,345,243,329,242,323,234);
+ path('#b43f55',313,233,318,228,334,228,341,235,324,234);rect(342,213,12,2,'#10182c');rect(339,211,3,6,'#12192b');
+ rect(315,224,20,4,'#13142a');rect(355,223,3,4,'#ffe4ad');line(349,215,352,206,'#162033',2);rect(351,204,6,3,'#121731');
+ tree(240,188,38,'#101a2b','#324155');tree(261,225,22,'#0d1427','#374659');
+ tree(646,99,49,'#0e152a','#283042');tree(616,61,35,'#131a31','#35345a');
+ rect(629,42,8,213,'#0c1326');line(631,133,604,89,'#0d1325',6);
+ // Broken pools mirror actual neon and windows. Detail is seeded so the building stays still.
+ const strip=document.createElement('canvas');strip.width=640;strip.height=256;strip.getContext('2d').drawImage(storeArt,0,0);
+ for(let y=257;y<360;y++){
+  const d=y-257;c.globalAlpha=.31*(1-d/135);
+  for(let x=0;x<640;x+=32){
+   const wobble=Math.round((dust()-.5)*(3+d*.21));
+   c.drawImage(strip,x,Math.max(0,238-Math.floor(d*1.32)),32,1,x+wobble,y,32,1)
+  }
+ }
+ c.globalAlpha=1;
+ for(let i=0;i<1400;i++){const x=dust()*640,y=dust()*102+257;rect(x,y,dust()*12+1,1,dust()>.7?'#7a95b739':'#090e203f')}
+ for(let x of [334,420,523,586]){
+  for(let i=0;i<70;i++)rect(x+(dust()-.5)*46,260+dust()*68,dust()*14,1,x===420?'#8ac7ad24':'#e75e6024')
+ }
+ for(let x=280;x<710;x+=78)path('#93a1ae55',x,261,x+4,261,x-36+(x-400)*.23,301,x-42+(x-400)*.23,301);
+ rect(180,308,460,2,'#101527');for(let x=218;x<758;x+=126)rect(x,320,68,2,'#cab17689');
+ tree(634,316,45,'#070e1c','#192942');tree(600,346,34,'#09101c','#1a2139');
+ c=old
+}
+makeStreet();
+$('blackCat').onclick=()=>{
+ catAt=sceneTime;enableAudio();
+ if(enabled&&openScene()){
+  note(scene.f,543,978,.18,.061,0,'triangle',.04);note(scene.f,905,468,.43,.06,.14,'sine',.034)
+ }
+};
+function drawFront(t){
+ const old=c;c=street.getContext('2d');c.drawImage(storeArt,0,0);
+ if(Math.sin(t*1.8)>.88){glow(416,199,24,'#ff7e3030')}
+ // A visitor appears behind the glass between two flickers.
+ if((t+4)%16>12){
+  c.save();c.globalAlpha=.65;oval(479,201,5,7,'#071021');path('#111329',474,205,484,205,487,229,469,229);rect(477,200,1,1,'#ffe1a4');rect(481,200,1,1,'#ffe1a4');c.restore()
+ }
+ if(t%9<.15||t%9>.38&&t%9<.43){rect(266,89,40,43,'#120e25be');rect(390,135,30,21,'#100f2388')}
+ const cat=clamp01((t-catAt)/1.12),x=501+Math.round(36*Math.sin(cat*Math.PI)),y=249-Math.floor(Math.sin(cat*Math.PI*2)**2*5);
+ oval(x,y,11,2,'#0a1625');oval(x,y-6,7,6,'#080a18');oval(x+3,y-12,6,5,'#080a18');
+ path('#080a18',x-3,y-13,x-2,y-21,x+3,y-15,x+9,y-21,x+9,y-12);
+ line(x-5,y-4,x-13,y-6,'#080a18',3);line(x-13,y-6,x-14-2*Math.sin(t*3),y-15,'#080a18',2);
+ if(t%3.8>.16){rect(x,y-12,2,1,'#f6d65f');rect(x+5,y-12,2,1,'#f6d65f')}
+ if(cat<1){rect(x+6,y-26,6,2,'#ff655d');rect(x+7,y-24,4,1,'#ff655d');rect(x+8,y-23,2,1,'#ff655d');rect(x+6,y-27,2,1,'#ff655d');rect(x+10,y-27,2,1,'#ff655d')}
+ for(let j=0;j<400;j++){
+  const v=66+(j*17)%145,x=(j*737.63-t*v*.21%640+640)%640,y=(j*329.7+v*t)%360;
+  line(x,y,x-1.1,y+v/29,j%3===0?'#acc6ff45':'#b6d4ff23')
+ }
+ for(let j=0;j<69;j++){
+  const phase=(t*1.9+j*.317)%1;
+  if(phase<.54)oval(232+(j*97)%403,257+(j*71)%94,phase*8,.48,'#a2cddc61')
+ }
+ $('timeCode').querySelector('span').textContent='23:59:'+pad(Math.floor(t)%60);c=old
+}
+
+syncMix();save();lobby();requestAnimationFrame(frame)
+</script></body></html>
